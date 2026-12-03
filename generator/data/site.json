@@ -537,7 +537,19 @@
       "role": "Intern",
       "company": "John Deere",
       "text": "Worked across the ISA-95 stack, connecting industrial systems and data flows from PLC and SCADA environments through MES and analytics."
-    }
+    },
+    {
+  "when": "Oct to Dec 2018",
+  "role": "Intern",
+  "company": "COWMED",
+  "text": "Processed and structured livestock data using SQL and Excel, maintaining database records and ensuring data consistency and traceability to support cattle health, milk production, and reproductive monitoring systems."
+    },
+    {
+    "when": "Mar 2014 to Aug 2017",
+    "role": "Undergraduate Research Fellow",
+    "company": "Federal University of Santa Maria (UFSM)",
+    "text": "Developed scientific computing applications in MATLAB and C for chemical engineering simulations, translated mathematical and physical models into executable code, and automated research data processing. Contributed to the registration of two software patents."
+  }
   ],
   "contact": {
     "title": "Let's talk",
