@@ -454,8 +454,8 @@
     "Linux"
   ],
   "highlights": {
-    "title": "Selected engineering achievements",
-    "lead": "Selected projects in data lineage, platform modernization, and self-service analytics.",
+    "title": "Selected career achievements",
+    "lead": "Selected projects in data platform and software development from my professional journey.",
     "items": [
       {
         "icon": "🔗",
@@ -537,91 +537,6 @@
       "role": "Intern",
       "company": "John Deere",
       "text": "Worked across the ISA-95 stack, connecting industrial systems and data flows from PLC and SCADA environments through MES and analytics."
-    }
-  ],
-  "skills": [
-    {
-      "group": "Data Platforms & Distributed Processing",
-      "items": [
-        "Databricks",
-        "Snowflake",
-        "Apache Spark",
-        "PySpark",
-        "Delta Lake",
-        "Amazon Redshift",
-        "Structured Streaming"
-      ]
-    },
-    {
-      "group": "Data Integration & Orchestration",
-      "items": [
-        "Python",
-        "SQL",
-        "dbt",
-        "ETL/ELT",
-        "Apache Airflow",
-        "Databricks Workflows",
-        "Snowflake Tasks",
-        "Auto Loader",
-        "Pentaho",
-        "Rundeck",
-        "Incremental Processing"
-      ]
-    },
-    {
-      "group": "Data Architecture & Storage",
-      "items": [
-        "Data Architecture",
-        "Data Modeling",
-        "Distributed Systems",
-        "Medallion Architecture",
-        "Data Products",
-        "Platform Modernization",
-        "Migration Strategy",
-        "Apache Parquet",
-        "PostgreSQL",
-        "MySQL",
-        "Oracle"
-      ]
-    },
-    {
-      "group": "Cloud & Engineering Operations",
-      "items": [
-        "AWS",
-        "GCP",
-        "Azure",
-        "Amazon S3",
-        "Docker",
-        "CI/CD",
-        "Azure DevOps",
-        "GitHub Actions",
-        "Git",
-        "Linux"
-      ]
-    },
-    {
-      "group": "Governance & Operational Reliability",
-      "items": [
-        "Unity Catalog",
-        "Data Lineage",
-        "Data Governance",
-        "Data Quality",
-        "Data Observability",
-        "Data Cataloging",
-        "Performance Optimization",
-        "Operational Reliability"
-      ]
-    },
-    {
-      "group": "Technical Leadership & Delivery",
-      "items": [
-        "Solution Architecture",
-        "End-to-End Technical Ownership",
-        "Cross-Functional Delivery",
-        "Technical Documentation",
-        "Mentoring",
-        "Knowledge Transfer"
-      ]
     }
   ],
   "contact": {

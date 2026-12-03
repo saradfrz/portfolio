@@ -217,10 +217,6 @@
   .marquee-track { display: flex; gap: 12px; width: max-content; animation: scroll 55s linear infinite; }
   .marquee:hover .marquee-track { animation-play-state: paused; }
   @keyframes scroll { to { transform: translateX(-50%); } }
-  .skills { display: grid; gap: 18px; grid-template-columns: repeat(3, 1fr); }
-  .skill-group { padding: 22px; border: 1px solid var(--line); border-radius: 16px; background: var(--glass); }
-  .skill-group h3 { font-size: 1rem; color: var(--white); padding-bottom: 10px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
-  .skill-group div { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 
   .contact .links { display: flex; flex-wrap: wrap; gap: 12px; }
   footer { padding: 0 0 48px; color: var(--grey-500); font-size: .9rem; }
@@ -231,7 +227,7 @@
   .footer-copy { margin: 0; }
 
   @media (max-width: 860px) {
-    .about, .grid.two, .skills { grid-template-columns: 1fr; }
+    .about, .grid.two { grid-template-columns: 1fr; }
     :root { --avatar: 128px; }
     section { padding-top: 64px; }
     .highlight { flex-direction: column; }

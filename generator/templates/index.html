@@ -65,18 +65,6 @@
       </aside>
     </div>
   </section>
-  <section id="highlights" aria-labelledby="hl-title">
-    <h2 id="hl-title">{{ cfg.highlights.title }}</h2>
-    <p class="lead" id="hl-lead">{{ cfg.highlights.lead }}</p>
-    <div class="grid two" id="highlight-grid">
-      {% for item in cfg.highlights['items'] %}
-      <article class="card highlight">
-        <div class="icon" aria-hidden="true">{{ item.icon }}</div>
-        <div class="body"><h3>{{ item.title }}</h3><p>{{ item.text }}</p>{{ tags(item.tags) }}</div>
-      </article>
-      {% endfor %}
-    </div>
-  </section>
   <section id="experience" aria-labelledby="exp-title">
     <h2 id="exp-title">Experience</h2>
     <ol class="timeline" id="timeline">
@@ -110,12 +98,21 @@
       {% endfor %}
     </div>
   </section>
+    <section id="highlights" aria-labelledby="hl-title">
+    <h2 id="hl-title">{{ cfg.highlights.title }}</h2>
+    <p class="lead" id="hl-lead">{{ cfg.highlights.lead }}</p>
+    <div class="grid two" id="highlight-grid">
+      {% for item in cfg.highlights['items'] %}
+      <article class="card highlight">
+        <div class="icon" aria-hidden="true">{{ item.icon }}</div>
+        <div class="body"><h3>{{ item.title }}</h3><p>{{ item.text }}</p>{{ tags(item.tags) }}</div>
+      </article>
+      {% endfor %}
+    </div>
+  </section>
   <section id="skills" aria-labelledby="skills-title">
     <h2 id="skills-title">Toolbox</h2>
     <div class="marquee" aria-hidden="true"><div class="marquee-track" id="marquee">{% for name in cfg.marquee * 2 %}{{ tech_tag(name) }}{% endfor %}</div></div>
-    <div class="skills" id="skills-grid">
-      {% for group in cfg.skills %}<div class="skill-group"><h3>{{ group.group }}</h3><div>{% for item in group['items'] %}{{ tech_tag(item) }}{% endfor %}</div></div>{% endfor %}
-    </div>
   </section>
   <section id="contact" class="contact" aria-labelledby="contact-title">
     <h2 id="contact-title">{{ cfg.contact.title }}</h2>
