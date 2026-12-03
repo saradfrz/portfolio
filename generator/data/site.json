@@ -24,7 +24,7 @@
   ],
   "tagline": "Batch and streaming ETL on Databricks, with a focus on FinOps, data modeling, and Spark performance tuning.",
   "about": [
-    "Senior Data Engineer and Technical Lead at AGCO with 15 years of software engineering experience, including five years specializing in data engineering.",
+    "Senior Data Engineer and Technical Lead at AGCO with 13 years of software engineering experience, including five years specializing in data engineering.",
     "Build batch and streaming pipelines for the enterprise data platform. Integrate data from ERP and CRM systems, including SAP and Salesforce, and model it for analytics.",
     "Tune Spark workloads on Databricks and apply FinOps practices to balance processing requirements with cloud compute costs.",
     "Own data engineering deliverables for business-critical finance and automation projects, drawing on experience with enterprise software and financial systems.",
