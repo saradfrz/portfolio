@@ -1,4 +1,5 @@
 """Build the portfolio into one HTML file; no web server or Node required."""
+from base64 import b64encode
 from datetime import date
 import json
 from pathlib import Path
@@ -22,10 +23,8 @@ def badge_url(name: str, tech: dict) -> str:
 
 
 def validate_projects(projects: dict) -> None:
-    """Keep exactly four visible projects and validate card configuration."""
+    """Validate project card configuration."""
     groups = projects["groups"]
-    if sum(len(group["items"]) for group in groups) != 4:
-        raise ValueError("projects.json must contain exactly four projects in total.")
     for group in groups:
         if group["state"] not in {"featured", "wip", "planning"}:
             raise ValueError(f"Unknown project state: {group['state']}")
@@ -36,6 +35,26 @@ def validate_projects(projects: dict) -> None:
                 if not isinstance(project.get(field), str):
                     raise ValueError(f"Project {project.get('title', '?')}: missing or invalid {field}")
 
+
+
+def project_image(filename: str, directory: Path) -> str:
+    """Use a public image URL directly or embed a local project image."""
+    if not filename:
+        return ""
+    filename = filename.strip()
+    url = urlsplit(filename)
+    if url.scheme.lower() in {"http", "https"} and url.hostname:
+        return filename
+    if Path(filename).name != filename or "/" in filename or chr(92) in filename:
+        raise ValueError("Project image must be a public HTTP(S) URL or a filename inside assets/projects.")
+    types = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".webp": "image/webp"}
+    path = directory / filename
+    mime = types.get(path.suffix.lower())
+    if not mime:
+        raise ValueError(f"Unsupported project image format: {filename}")
+    if not path.is_file():
+        return ""
+    return f"data:{mime};base64,{b64encode(path.read_bytes()).decode('ascii')}"
 
 
 def load_posts(root: Path) -> dict:
@@ -69,6 +88,9 @@ def build(root: Path = ROOT) -> Path:
     cfg = load_json(root / "data/site.json")
     projects = load_json(root / "data/projects.json")
     validate_projects(projects)
+    for group in projects["groups"]:
+        for card in group["items"]:
+            card["image_src"] = project_image(card.get("image", ""), root / "assets/projects")
     posts = load_posts(root)
     env = Environment(
         loader=FileSystemLoader(root / "templates"),

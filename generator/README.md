@@ -6,17 +6,31 @@ This project only renders links: it does not generate, copy or require article f
 
 ## Setup and build
 
-Inside generator/ (Windows PowerShell):
+From the repository root (the directory containing requirements.txt and generator/), run in Windows PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install -r requirements.txt
-python main.py
-Start-Process output/index.html
+python generator/main.py
+Start-Process generator/output/index.html
 ```
 
 On Linux/macOS use `source .venv/bin/activate`. Requires Python 3.10+.
+
+## Project images
+
+Set each card's `image` in `data/projects.json` to its public image URL.
+The browser loads that URL directly. For example:
+
+```json
+"image": "https://example.com/images/stock-market.webp"
+```
+
+Local PNG, JPEG, and WebP filenames in `assets/projects/` are also supported.
+Set `imageAlt` to describe the image.
+
+The source paths below are relative to `generator/`.
 
 ## Add a portfolio post entry
 
@@ -68,14 +82,14 @@ Old generated HTML files are not deleted when changing output_file.
 ## Publish
 
 Copy the generated HTML from `generator/output/` to your portfolio repository's
-publishing directory, commit and push. The ZIP includes a ready-built root index.html.
+publishing directory, commit and push. The ZIP includes the built page at generator/output/index.html.
 Only the portfolio HTML is needed here; articles stay in your other repository.
 Use index.html for the default landing page, or visit /portfolio.html when using that filename.
 
 ## Source files
 
 - data/site.json: profile and portfolio content, plus output filename.
-- data/projects.json: four existing project cards.
+- data/projects.json: three project cards, with one optional image per card.
 - data/posts.json: post card metadata and links.
 - templates/index.html: markup.
 - assets/style.css: styling.
@@ -83,9 +97,3 @@ Use index.html for the default landing page, or visit /portfolio.html when using
 
 Legacy facts data is retained in site.json but no longer rendered.
 External fonts, badges and profile images remain as in the original portfolio.
-
-## Checks
-
-```powershell
-python -m unittest discover -s tests -v
-```

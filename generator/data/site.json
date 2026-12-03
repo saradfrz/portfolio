@@ -16,19 +16,19 @@
   "name": "Sara Fernandez",
   "role": "Senior Data Engineer | Technical Lead | Data Architecture",
   "typing": [
-    "Architecting and building enterprise data platforms",
+    "Batch & Streaming | Databricks | Apache Spark",
     "Distributed Systems | Databricks | Spark | Python",
-    "Large-scale Data Processing | Batch & Streaming",
+    "FinOps | Data Modeling | Performance Tuning",
     "Cloud Architecture | Platform Modernization",
     "End-to-End Engineering | Technical Leadership"
   ],
-  "tagline": "I architect, build, and scale enterprise data platforms, taking technical ownership from design and implementation to production deployment, performance optimization, and operational reliability.",
+  "tagline": "Batch and streaming ETL on Databricks, with a focus on FinOps, data modeling, and Spark performance tuning.",
   "about": [
-    "Senior Data Engineer and Technical Lead at AGCO, with 15 years of software engineering experience and five years specializing in data engineering. I developed the South America Data Lineage platform from the ground up and authored the initial technical assessment for migrating our legacy AWS data stack to Databricks on GCP.",
-    "I design and implement enterprise data platforms, distributed processing pipelines, and analytics solutions across cloud and on-premises environments. My expertise spans data architecture, integration, modeling, batch and incremental processing, governance, lineage, quality, and observability.",
-    "I take end-to-end technical ownership, from solution architecture and implementation through production deployment, performance optimization, and operational reliability. I focus on maintainable systems, reproducible execution, and clear operational ownership.",
-    "My background in enterprise software and financial systems gives me a strong understanding of business processes. I apply that experience to data engineering, building reliable solutions aligned with operational and business requirements.",
-    "I also mentor engineers, onboard technical talent, and contribute to engineering team development through documentation, technical training, and knowledge transfer."
+    "Senior Data Engineer and Technical Lead at AGCO with 15 years of software engineering experience, including five years specializing in data engineering.",
+    "Build batch and streaming pipelines for the enterprise data platform. Integrate data from ERP and CRM systems, including SAP and Salesforce, and model it for analytics.",
+    "Tune Spark workloads on Databricks and apply FinOps practices to balance processing requirements with cloud compute costs.",
+    "Own data engineering deliverables for business-critical finance and automation projects, drawing on experience with enterprise software and financial systems.",
+    "Mentor engineers and train external consulting teams to trace dependencies, troubleshoot ETL pipelines, and take over production support."
   ],
   "facts": [
     {
@@ -37,11 +37,11 @@
     },
     {
       "title": "Data Engineering",
-      "text": "Databricks, Snowflake, Apache Spark, Delta Lake, Python, SQL, dbt, ETL/ELT, batch and incremental processing"
+      "text": "Databricks, Snowflake, Apache Spark, Delta Lake, Python, SQL, dbt, batch and streaming ETL, incremental processing"
     },
     {
       "title": "Reliability & Performance",
-      "text": "Performance optimization, data quality, observability, data lineage, governance and operational reliability"
+      "text": "Spark performance tuning, FinOps, data quality, observability, data lineage, governance and operational reliability"
     },
     {
       "title": "Technical Leadership",
@@ -455,7 +455,7 @@
   ],
   "highlights": {
     "title": "Selected engineering achievements",
-    "lead": "Enterprise data platforms and engineering initiatives I have designed, implemented or led.",
+    "lead": "Selected projects in data lineage, platform modernization, and self-service analytics.",
     "items": [
       {
         "icon": "🔗",
@@ -512,7 +512,7 @@
       "when": "Mar 2026 to now",
       "role": "Senior Data Engineer",
       "company": "AGCO Corporation",
-      "text": "Designed, implemented, documented and deployed the South America Data Lineage platform. Authored the initial technical assessment for migrating the legacy AWS data stack to Databricks on GCP. Develop architecture and modernization strategies for the South America Data Platform, collaborating with global stakeholders to assess migration readiness, inventory platform assets, and establish data product, lineage, cataloging and quality standards."
+      "text": "Build and tune batch and streaming ETL pipelines on Databricks for enterprise data from SAP, Salesforce, and other ERP and CRM systems. Own data engineering deliverables for critical finance and automation projects. Delivered the South America Data Lineage platform and authored the initial assessment for migrating the legacy AWS stack to Databricks on GCP. Work with global teams to define data product and governance standards and prepare external consulting teams for production support."
     },
     {
       "when": "May 2025 to Mar 2026",
@@ -536,7 +536,7 @@
       "when": "Jan to Jul 2019",
       "role": "Intern",
       "company": "John Deere",
-      "text": "Worked across the ISA-95 stack, connecting industrial systems and data flows from PLC and SCADA environments through MES and analytics. This foundation shaped my systems-oriented approach to data architecture and industrial data platforms."
+      "text": "Worked across the ISA-95 stack, connecting industrial systems and data flows from PLC and SCADA environments through MES and analytics."
     }
   ],
   "skills": [
@@ -626,6 +626,6 @@
   ],
   "contact": {
     "title": "Let's talk",
-    "lead": "Open to opportunities in senior and lead data engineering, data architecture, distributed processing, enterprise data platforms, and cloud modernization."
+    "lead": "Open to senior and lead roles in platform engineering, data engineering, data architecture, and cloud modernization."
   }
 }

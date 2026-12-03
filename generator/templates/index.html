@@ -13,8 +13,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{{ cfg.site.title }}</title>
-<link rel="icon" type="image/png" href="/portfolio/sf-favicon.png">
-<meta name="description" content="Senior Data Engineer building data platforms, lineage and agentic AI systems.">
+<link rel="icon" type="image/x-icon" href="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/favicon.ico">
+<meta name="description" content="{{ cfg.tagline }}">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
@@ -85,24 +85,28 @@
   </section>
   <section id="projects" aria-labelledby="projects-title">
     <h2 id="projects-title">Projects</h2>
-    <p class="lead" id="projects-lead">{{ projects.lead }}</p>
-    <div id="project-groups">
+    {% if projects.lead %}<p class="lead" id="projects-lead">{{ projects.lead }}</p>{% endif %}
+    <div class="project-grid" id="project-groups">
       {% for group in projects.groups %}
-      <div class="subhead"><h3>{{ group.title }}</h3>{% if group.note %}<p>{{ group.note }}</p>{% endif %}</div>
-      <div class="grid{% if group.columns == 2 %} two{% endif %}">
         {% for project in group['items'] %}
-        <article class="card {{ group.state }}">
-          <span class="pill {{ {'featured':'star','wip':'live','planning':'plan'}[group.state] }}">{{ project.badge }}</span>
+        <article class="card project-card">
+          {% if project.image_src %}
+          <img class="project-preview" src="{{ project.image_src }}" alt="{{ project.imageAlt|default('') }}" loading="lazy">
+          {% else %}
+          <div class="project-preview placeholder" aria-hidden="true"></div>
+          {% endif %}
+          <span class="project-status">{{ {'featured':'Completed','wip':'In progress','planning':'Planning'}[group.state] }}</span>
+          {% if group.note %}<p>{{ group.note }}</p>{% endif %}
+          {% if project.badge %}<span class="pill {{ {'featured':'star','wip':'live','planning':'plan'}[group.state] }}">{{ project.badge }}</span>{% endif %}
           <h3>{{ project.title }}</h3>
           {% if project.metric is defined and project.metric %}<div class="metric"><strong>{{ project.metric.value }}</strong><span>{{ project.metric.label }}</span></div>{% endif %}
           <p>{{ project.summary }}</p>
           {% if project.details is defined and project.details %}<p>{{ project.details }}</p>{% endif %}
           {% if project.flow is defined and project.flow %}<ol class="flow" aria-label="Pipeline steps">{% for step in project.flow %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
           {% if project.tags is defined and project.tags %}{{ tags(project.tags) }}{% endif %}
-          {% if project.url %}{{ external_link(project.url, project.linkText, 'card-link') }}{% else %}<span class="card-link soon">{{ project.linkText }}</span>{% endif %}
+          {% if project.url %}{{ external_link(project.url, project.linkText, 'card-link') }}{% elif project.linkText %}<span class="card-link soon">{{ project.linkText }}</span>{% endif %}
         </article>
         {% endfor %}
-      </div>
       {% endfor %}
     </div>
   </section>
