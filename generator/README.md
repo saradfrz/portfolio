@@ -6,12 +6,12 @@ This project only renders links: it does not generate, copy or require article f
 
 ## Setup and build
 
-From the repository root (the directory containing requirements.txt and generator/), run in Windows PowerShell:
+From the repository root (the directory containing generator/ and presentations/), run in Windows PowerShell:
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
+python -m pip install -r generator/requirements.txt
 python generator/main.py
 Start-Process generator/output/index.html
 ```
@@ -58,9 +58,7 @@ Use the GitHub Pages URL to open the rendered article, rather than a GitHub sour
 Relative paths such as `posts/my-article.html` also work if you publish those files
 separately at that location.
 
-The included Data Pipeline Engineering entry retains the previous relative URL.
-**Set its url to the actual address from your posts repository before publishing.**
-No article files are bundled, and the generator does not check remote availability.
+The included article uses the existing repository path `posts/data-pipeline-engineering.html`. Keep that file in place when updating the portfolio.
 
 Cards sort by date, newest first. `limit` controls the visible count.
 `draft: true` hides an entry. Dates use YYYY-MM-DD and do not schedule publication.
@@ -81,10 +79,9 @@ Old generated HTML files are not deleted when changing output_file.
 
 ## Publish
 
-Copy the generated HTML from `generator/output/` to your portfolio repository's
-publishing directory, commit and push. The ZIP includes the built page at generator/output/index.html.
-Only the portfolio HTML is needed here; articles stay in your other repository.
-Use index.html for the default landing page, or visit /portfolio.html when using that filename.
+Extract the update into your existing portfolio checkout. Keep the existing posts, mobile pages, and GitHub Pages workflow. The root `index.html` is ready to publish; the updated bilingual presentation is included at `presentations/stock-market-streaming.html`.
+
+After source edits, run the setup and build commands above. The generator refreshes both the root homepage for Pages and the preview in `generator/output/`. Each uses links relative to its own location. Commit the updated generator sources, root homepage and presentation to the portfolio repository and push to its publishing branch.
 
 ## Source files
 

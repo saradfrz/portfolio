@@ -107,7 +107,8 @@ def build(root: Path = ROOT) -> Path:
     # terminate the corresponding inline HTML elements prematurely.
     if "</style" in css.lower() or "</script" in javascript.lower():
         raise ValueError("CSS/JavaScript must not contain raw closing HTML tags.")
-    html = env.get_template("index.html").render(
+    template = env.get_template("index.html")
+    context = dict(
         cfg=cfg, projects=projects, posts=posts, css=css, javascript=javascript,
         year=date.today().year,
     )
@@ -117,7 +118,8 @@ def build(root: Path = ROOT) -> Path:
         raise ValueError("site.output_file must be an HTML filename, e.g. portfolio.html.")
     output = root / "output" / output_name
     output.parent.mkdir(parents=True, exist_ok=True)
-    output.write_text(html, encoding="utf-8")
+    output.write_text(template.render(**context, local_prefix="../../"), encoding="utf-8")
+    (root.parent / output_name).write_text(template.render(**context, local_prefix=""), encoding="utf-8")
     return output
 
 

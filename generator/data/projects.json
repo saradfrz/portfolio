@@ -38,19 +38,11 @@
           "linkText": "View Repository",
           "image": "https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/snowflake-benchmark.png",
           "imageAlt": ""
-        }
-      ]
-    },
-    {
-      "state": "wip",
-      "title": "In progress",
-      "note": "",
-      "columns": 1,
-      "items": [
+        },
         {
-          "title": "Stock Market Streaming — Kafka and Kubernetes",
+          "title": "Market Pulse | Stock Market Streaming",
           "badge": "",
-          "summary": "Stream NVIDIA trades from Alpaca through Kafka on Azure Kubernetes Service. The project targets windowed trade metrics with Spark Structured Streaming.",
+          "summary": "Stream live trades or replay a saved market session through Kafka on Azure Kubernetes Service. Spark calculates price, volume, and VWAP in overlapping windows, and a React dashboard reads the results from Delta Lake.",
           "details": "",
           "flow": [],
           "tags": [
@@ -61,7 +53,9 @@
           "url": "https://github.com/saradfrz/stock-market-streaming-pipeline",
           "linkText": "View Repository",
           "image": "https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/stock-market-streaming.png",
-          "imageAlt": ""
+          "imageAlt": "",
+          "presentation": "presentations/stock-market-streaming.html",
+          "presentationLabel": "View presentation (EN/PT)"
         }
       ]
     }

@@ -52,7 +52,7 @@
         <h3 id="posts-title">{{ posts.title }}</h3>
         <div class="post-list">
           {% for post in posts['items'] %}
-          <a class="post-card" href="{{ post.url }}">
+          <a class="post-card" href="{{ local_prefix if not post.url.startswith(('http://', 'https://', '/', '#')) else '' }}{{ post.url }}">
             <time datetime="{{ post.date }}">{{ post.date_label }}</time>
             <h4>{{ post.title }}</h4>
             <p>{{ post.summary }}</p>
@@ -92,7 +92,10 @@
           {% if project.details is defined and project.details %}<p>{{ project.details }}</p>{% endif %}
           {% if project.flow is defined and project.flow %}<ol class="flow" aria-label="Pipeline steps">{% for step in project.flow %}<li>{{ step }}</li>{% endfor %}</ol>{% endif %}
           {% if project.tags is defined and project.tags %}{{ tags(project.tags) }}{% endif %}
+          <div class="project-links">
           {% if project.url %}{{ external_link(project.url, project.linkText, 'card-link') }}{% elif project.linkText %}<span class="card-link soon">{{ project.linkText }}</span>{% endif %}
+          {% if project.get("presentation") %}{{ external_link(local_prefix ~ project.presentation, project.presentationLabel, "card-link") }}{% endif %}
+          </div>
         </article>
         {% endfor %}
       {% endfor %}
