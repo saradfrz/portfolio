@@ -36,7 +36,7 @@
       <p class="typing" id="typing" aria-live="off"><span id="typed">{{ cfg.typing[0] if cfg.typing else '' }}</span><span class="caret" aria-hidden="true"></span></p>
       <p class="tagline" id="tagline">{{ cfg.tagline }}</p>
       <div class="actions" id="actions">
-        <a class="btn primary" href="#projects">See my projects</a>
+        <a class="btn primary" href="{{ local_prefix }}resume/Sara_Fernandez_Data_Engineer.pdf" download>Download Resume</a>
         {{ external_link(cfg.links.linkedin, 'LinkedIn') }}
         {{ external_link(cfg.links.github, 'GitHub') }}
       </div>
