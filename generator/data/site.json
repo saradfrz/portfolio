@@ -512,13 +512,13 @@
       "when": "Mar 2026 to now",
       "role": "Senior Data Engineer",
       "company": "AGCO Corporation",
-      "text": "Build and tune batch and streaming ETL pipelines on Databricks for enterprise data from SAP, Salesforce, and other ERP and CRM systems. Own data engineering deliverables for critical finance and automation projects. Delivered the South America Data Lineage platform and authored the initial assessment for migrating the legacy AWS stack to Databricks on GCP. Work with global teams to define data product and governance standards and prepare external consulting teams for production support."
+      "text": "Build and tune batch and streaming ETL pipelines on Databricks for enterprise data from SAP, Salesforce, and other ERP and CRM systems. Apply Kimball dimensional modeling and Inmon enterprise data warehousing principles. Own data engineering deliverables for critical finance and automation projects. Delivered the South America Data Lineage platform and authored the initial assessment for migrating the legacy AWS stack to Databricks on GCP. Work with global teams to define data product and governance standards and prepare external consulting teams for production support."
     },
     {
       "when": "May 2025 to Mar 2026",
       "role": "Data Engineer (contractor)",
       "company": "A-Players, for AGCO",
-      "text": "Translated business requirements across finance, marketing, manufacturing and logistics into ETL specifications and data pipelines. Worked across legacy and modern platforms including Pentaho, Redshift, Rundeck, AWS S3, Databricks, Python, SQL and PySpark, contributing to modularity, observability and governance."
+      "text": "Translated business requirements across finance, marketing, manufacturing and logistics into ETL specifications and data pipelines. Designed analytical data models using both Kimball and Inmon methodologies. Worked across legacy and modern platforms including Pentaho, Redshift, Rundeck, AWS S3, Databricks, Python, SQL and PySpark, contributing to modularity, observability and governance."
     },
     {
       "when": "May 2024 to Feb 2025",
