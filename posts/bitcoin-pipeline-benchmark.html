@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Databricks vs. Snowflake for a Billion Bitcoin Trades | Sara Fernandez</title>
+<meta name="description" content="Eight paired BTCUSDT pipeline rebuilds on Databricks and Snowflake, with measured runtimes and compute costs repriced for AWS Northern Virginia.">
+<link rel="icon" href="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --black: #000000;
+    --white: #ffffff;
+    --magenta: #e81c5d;
+    --magenta-deep: #a8093c;
+    --haze: #6e4ba0;            /* muted violet, used only inside the nebula */
+    --grey-100: #ebe9ef;
+    --grey-300: #b0abba;
+    --grey-500: #77727f;
+    --grey-700: #2a2730;
+    --grey-900: #0d0c10;
+
+    --text: var(--grey-100);
+    --text-dim: var(--grey-300);
+    --line: rgba(255, 255, 255, .09);
+    --glass: rgba(255, 255, 255, .03);
+
+    --font-display: "Sora", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+
+    --content: 1080px;
+    --avatar: 156px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: auto; scroll-padding-top: 82px; color-scheme: dark; }
+  body {
+    position: relative; isolation: isolate; margin: 0; background: var(--black); color: var(--text);
+    font-family: var(--font-body); font-size: 16.5px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--magenta); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---------- Nebula: dark, mostly black, with a faint haze ---------- */
+  .nebula { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--black); pointer-events: none; }
+  .nebula::before {
+    content: ""; position: absolute; inset: -20%;
+    background:
+      radial-gradient(40% 34% at 12% 10%, rgba(255, 43, 214, .10), transparent 70%),
+      radial-gradient(38% 34% at 90% 16%, rgba(110, 75, 160, 0.2), transparent 70%),
+      radial-gradient(44% 38% at 74% 84%, rgba(160, 60, 140, .08), transparent 70%),
+      radial-gradient(36% 34% at 16% 80%, rgba(120, 120, 140, .11), transparent 70%),
+      radial-gradient(30% 26% at 50% 46%, rgba(50, 30, 70, .28), transparent 72%);
+    filter: blur(30px);
+    animation: drift 70s ease-in-out infinite alternate;
+  }
+  .nebula::after {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, #fff, transparent 60%),
+      radial-gradient(1px 1px at 78% 12%, #fff, transparent 60%),
+      radial-gradient(1.5px 1.5px at 44% 64%, #fff, transparent 60%),
+      radial-gradient(1px 1px at 90% 70%, #fff, transparent 60%),
+      radial-gradient(1px 1px at 28% 90%, #fff, transparent 60%),
+      radial-gradient(1.5px 1.5px at 62% 34%, var(--magenta), transparent 60%),
+      radial-gradient(1px 1px at 6% 56%, #fff, transparent 60%);
+    background-size: 520px 520px;
+    animation: twinkle 7s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(3%, 2%, 0) scale(1.07); } }
+  @keyframes twinkle { from { opacity: .35; } to { opacity: .85; } }
+
+  /* ---------- Hero ---------- */
+  .portfolio-cover {
+    position: relative; height: clamp(120px, 12vw, 184px); overflow: hidden;
+    background:
+      radial-gradient(45% 80% at 18% 20%, rgba(255, 43, 214, .22), transparent 70%),
+      radial-gradient(55% 90% at 82% 15%, rgba(110, 75, 160, .35), transparent 70%),
+      radial-gradient(60% 70% at 55% 105%, rgba(120, 120, 140, .22), transparent 70%),
+      #050407;
+  }
+  .portfolio-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .portfolio-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(0,0,0,.95) 100%); }
+
+  .wrap { width: min(var(--content), 100% - 40px); margin-inline: auto; }
+
+  .hero h1 {
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(2.5rem, 7vw, 4.6rem);
+    line-height: 1.02; letter-spacing: -.03em; margin: 0 0 12px; color: var(--white);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 999px;
+    text-decoration: none; font-weight: 600; font-size: .94rem; border: 1px solid var(--line);
+    background: var(--glass); color: var(--white); transition: border-color .2s, background .2s;
+  }
+  .button:hover { border-color: var(--magenta); background: rgba(255, 43, 214, .08); }
+  .button.primary { background: var(--magenta-deep); border-color: var(--magenta-deep); }
+  .button.primary:hover { background: var( --grey-900); color: var(--magenta); border-color: var(--magenta); }
+a { text-underline-offset: 4px; }
+a:hover { color: var(--magenta); }
+.skip { position: absolute; left: 16px; top: -100px; }
+.skip:focus { top: 12px; z-index: 40; background: var(--black); padding: 12px; }
+.site-header { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+.nav-wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 70px; }
+.brand { font: 600 13px var(--font-display); letter-spacing: .08em; text-decoration: none; white-space: nowrap; }
+.brand b { color: var(--magenta); }
+nav { display: flex; align-items: center; gap: 20px; font-size: .9rem; color: var(--grey-300); }
+nav a { text-decoration: none; } nav summary { cursor: pointer; }
+.chapter-nav { position: relative; }
+.chapter-nav summary::marker { color: var(--magenta); }
+.chapter-menu { position: absolute; right: 0; top: calc(100% + 18px); width: min(350px, calc(100vw - 28px)); max-height: 70vh; overflow: auto; background: var(--grey-900); border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: 0 12px 40px #0009; }
+.chapter-menu a { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.chapter-menu a:last-child { border: 0; }
+.chapter-menu a:hover { background: var(--glass); color: var(--magenta); }
+.portfolio-cover::after { pointer-events: none; }
+.portfolio-identity { position: relative; display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; flex-wrap: wrap; text-align: right; color: var(--grey-300); font-size: .9rem; margin-top: 8px; }
+.portfolio-identity a { font: 600 .9rem var(--font-display); color: var(--white); text-decoration: none; }
+.portfolio-identity a:hover { color: var(--magenta); }
+.identity-separator { font-size: 8px; color: var(--magenta); }
+.hero { padding: 42px 0 0; }
+.hero h1 { max-width: 980px; overflow-wrap: anywhere; }
+.hero .lead { font-size: 1.05rem; }
+.eyebrow, .num { font: 500 .8rem/1.5 var(--font-mono); color: var(--magenta); margin: 0 0 14px; letter-spacing: .04em; }
+.eyebrow::before { content: "> "; color: var(--magenta); }
+.snapshot { font: 500 .75rem/1.5 var(--font-mono); color: var(--grey-300); padding: 14px 0; }
+@media (max-width: 860px) {
+  .nav-wrap { gap: 10px; min-height: 64px; } .brand { font-size: 11px; }
+  nav { gap: 12px; font-size: 12px; } nav > a:first-child { display: none; }
+  .chapter-menu { right: 0; } .portfolio-identity { font-size: 12px; gap: 8px; }
+  .portfolio-identity a { font-size: 13px; } .hero { padding-top: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .nebula::before, .nebula::after { animation: none; } .nebula::after { opacity: .6; } html { scroll-behavior: auto; } }
+
+.portfolio-cover{mask-image:linear-gradient(#000 26%,rgba(0,0,0,.82) 48%,transparent 100%)}
+.portfolio-cover::after{content:none}
+.hero .snapshot{margin:0}
+.hero .actions{margin-top:13px}
+.hero .button{font-size:.9rem;text-decoration:none}
+.hero .button.primary{color:white}
+@media(max-width:530px){.wrap{width:calc(100% - 32px)}.hero .button{padding:9px 14px;font-size:.8rem}.hero .actions{gap:8px}.hero h1{font-size:1.92rem!important}}
+.deck{color-scheme:dark;--ink:#f5f3f6;--muted:#babac7;--pink:#ff658f;--blue:#79cfee;--rule:#34343f;--width:1230px;font:17px/1.5 "Segoe UI",Arial,sans-serif;color:var(--ink);width:min(1170px,calc(100% - 40px));margin:32px auto 0;padding-bottom:48px}
+.deck{
+
+*{box-sizing:border-box}
+.subject,h2,h3,p,figure,ul{margin:0}
+
+[hidden]{display:none!important}
+a{color:var(--blue);text-underline-offset:4px}
+a:hover,summary:hover{color:white}
+button,select{font:inherit;cursor:pointer;color:inherit}
+:focus-visible{outline:3px solid var(--blue);outline-offset:4px}
+
+
+
+
+
+
+
+
+.controls{display:none;gap:10px}
+&.js .controls{display:flex}
+select,button{background:#1b1b24;border:1px solid #474754;height:41px}
+select{border-radius:6px;padding:0 9px;font-size:.88rem;width:clamp(190px,23vw,300px)}
+button{width:41px;border-radius:50%;padding:0;font-size:1.25rem;line-height:1}
+#next{background:var(--ink);color:#0a0a12}
+button:hover:enabled{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
+button:disabled{opacity:.34;cursor:default}
+output{font-variant-numeric:tabular-nums;font-size:.85rem;white-space:nowrap;min-width:55px;text-align:center}
+.track{height:2px;background:#24242d}
+.track div{height:100%;background:var(--pink)}
+.slide{
+  color-scheme:light;
+  background:#fff;
+  --ink:#161c26;
+  --muted:#465260;
+  --pink:#a8093c;
+  --blue:#00688a;
+  --rule:#d5dbe0;
+  color:var(--ink);
+  margin-block:13px;
+}
+.slide a:hover,.slide summary:hover{color:var(--pink)}
+.slide{padding:clamp(30px,6vh,76px) clamp(26px,3.4vw,60px);min-height:calc(100svh - 180px);display:flex;flex-direction:column;justify-content:center;position:relative;isolation:isolate}
+.slide+.slide{border-top:1px solid var(--rule)}
+&.js .slide{border:none}
+.kicker{border-left:4px solid var(--pink);padding-left:14px;line-height:1.4;margin-bottom:18px}
+.subject,h2,h3{line-height:1.1;letter-spacing:-.04em;text-wrap:balance}
+.subject{font-size:clamp(2.6rem,5.7vw,5rem);max-width:18ch}
+h2{font-size:clamp(2rem,3.65vw,3.1rem);margin-bottom:16px}
+h3{font-size:clamp(1.2rem,1.8vw,1.52rem);letter-spacing:-.02em;margin-bottom:14px}
+em{font-style:normal;color:var(--pink)}
+p,li,td,figcaption{color:var(--muted)}
+p+p{margin-top:14px}
+p strong,li strong{color:var(--ink)}
+.lead{font-size:clamp(1.06rem,1.5vw,1.3rem);max-width:80ch;color:#303744;line-height:1.45;text-wrap:pretty}
+.cover{min-height:calc(100svh - 180px);overflow:hidden}
+.cover img{position:absolute;width:47%;height:100%;right:0;top:0;z-index:-1;object-fit:cover;mask-image:linear-gradient(to right,transparent 0%,rgba(0,0,0,.08) 27%,#000 85%),linear-gradient(#000 35%,transparent 100%);mask-composite:intersect}
+.cover .lead{max-width:52ch;margin:26px 0 40px;color:var(--muted)}
+.byline{flex-wrap:wrap;gap:10px;letter-spacing:.09em}
+.byline b{color:var(--ink)}
+.byline span{color:var(--pink)}
+.cols,.agenda,.metrics,.split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(22px,3vw,50px);margin-top:32px}
+.cols>div,.agenda>div,.metrics>div{border-top:3px solid var(--rule);padding-top:18px;min-width:0}
+.cols>div:first-child,.metrics>div:first-child{border-color:var(--pink)}
+.cols>div:last-child,.metrics>div:last-child{border-color:var(--blue)}
+.cols h3,.metrics b{color:var(--pink)}
+.cols>div+div h3,.metrics>div+div b{color:var(--blue)}
+.metrics b{display:block;font-size:clamp(2.2rem,4vw,3.8rem);letter-spacing:-.045em;line-height:1.2;font-variant-numeric:tabular-nums;margin:4px 0 10px}
+.tag{color:var(--ink)}
+.source,details{border-top:1px solid var(--rule);margin-top:30px;padding-top:15px;color:var(--muted);font-size:.93rem}
+.source a{display:inline-block;margin-right:12px}
+summary{color:var(--blue);cursor:pointer;font-weight:600}
+.notes{max-width:80ch;margin-top:18px;font-size:1rem}
+.notes h4{margin-bottom:6px}
+ul{padding-left:1.25em;margin:12px 0}
+li+li{margin-top:8px}
+li::marker{color:var(--pink)}
+.agenda{grid-template-columns:repeat(3,minmax(0,1fr));gap:26px}
+.agenda h3{color:var(--pink)}
+.agenda a{display:flex;gap:12px;text-decoration:none;font-size:.95rem;color:var(--ink);padding:8px 0;border-bottom:1px solid var(--rule);line-height:1.32}
+.agenda a:hover{color:var(--blue)}
+.agenda span{color:var(--muted);font-variant-numeric:tabular-nums;font-size:.84rem}
+.split{align-items:center;grid-template-columns: .91fr 1.09fr;margin-top:0}
+.split h3{margin:24px 0 6px;color:var(--blue)}
+figure{text-align:center}
+figure img{max-width:100%;max-height:66svh;width:auto;height:auto;display:block;margin:auto}
+figcaption{font-size:.8rem;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;margin-top:20px}
+td,th{padding:12px 8px;border-bottom:1px solid var(--rule);text-align:right}
+th:first-child{text-align:left;padding-left:0}
+thead th:nth-child(2){color:var(--pink)}
+thead th:nth-child(3){color:var(--blue)}
+tbody th{font-weight:500}
+
+
+
+
+@media(max-width:800px){
+
+.controls{width:100%}select{min-width:0;flex:1}.slide{justify-content:flex-start;min-height:calc(100svh - 195px)}.cover{justify-content:center}
+.cols,.metrics,.agenda,.split{grid-template-columns:1fr;gap:22px}.cover img{width:100%;height:36%;mask-image:linear-gradient(to bottom,#000,transparent);opacity:.36}
+
+}
+
+
+
+.source a{margin-right:0}
+.source a+a{margin-left:18px}
+@media(min-width:801px){
+.cover .subject{max-width:22ch;font-size:clamp(2.7rem,4.6vw,4.65rem)}
+.slide{padding-block:clamp(24px,4vh,46px)}
+td,th{padding-block:9px}
+.source{margin-top:20px}
+}
+@media(min-width:801px) and (max-height:780px){
+.slide{padding:20px 30px}.split p{font-size:.96rem}.agenda a{font-size:.9rem}
+td,th{padding-block:7px}
+table{margin-top:12px}
+.source{padding-top:10px;margin-top:16px}
+.agenda{margin-top:16px}
+.agenda a{padding-block:6px}
+.split h3{margin-top:15px}
+figure img{max-height:63svh}
+}
+@media(max-width:800px){
+.slide{padding:26px 18px}
+.source{margin-top:16px;padding-top:12px}
+.source a+a{margin-left:0;margin-top:8px}
+}
+
+.slide {margin:0;width:100%;min-height:clamp(540px,calc(100svh - 168px),900px);scroll-margin:0}
+.controls{align-items:center;justify-content:center;padding:15px 0}
+.byline{display:flex;gap:10px;align-items:center}
+.subject{font-weight:700}
+@media(max-width:800px){
+  .slide{min-height:0}
+  .cover{min-height:clamp(440px,68svh,700px)}
+  .controls{width:100%}
+  select{min-width:0;flex:1}
+}
+@media(max-width:530px){
+  &{width:calc(100% - 24px);font-size:16px;margin-top:24px}
+  .byline{font-size:.63rem}.controls{gap:6px}
+  .cover .subject{font-size:clamp(2rem,9.1vw,3rem)}
+  td,th{font-size:.76rem;overflow-wrap:anywhere}.kicker{font-size:.66rem}
+}
+}
+@media print{
+  .nebula,.site-header,.hero,.portfolio-cover,.portfolio-identity,.controls,.track,summary{display:none!important}
+  .deck .slide,.deck .slide[hidden]{display:block!important;min-height:0;page-break-after:always;width:100%}
+  body,.deck{background:white!important}
+}
+</style>
+</head>
+<body id="top">
+<div class="nebula" aria-hidden="true"></div><a class="skip" href="#main">Skip to article</a><header class="site-header"><div class="wrap nav-wrap"><a class="brand" href="#top">SF / DATA ENGINEERING</a><nav aria-label="Main navigation"><a href="../index.html">Portfolio</a><details class="chapter-nav"><summary>Contents</summary><div class="chapter-menu"><a href="#slide-1">Cover</a><a href="#slide-2">Contents</a><a href="#slide-3">01. Benchmark design</a><a href="#slide-4">02. Databricks architecture</a><a href="#slide-5">03. Snowflake architecture</a><a href="#slide-6">04. Quality checks</a><a href="#slide-7">05. Backfills and retention</a><a href="#slide-8">06. Measured runtime</a><a href="#slide-9">07. Compute cost</a><a href="#slide-10">08. Validation and limits</a><a href="#slide-11">09. Conclusions and code</a></div></details></nav></div></header><main id="main"><div class="portfolio-cover" aria-hidden="true"><img src="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/nebulae-02.png" alt="" fetchpriority="high"></div><div class="portfolio-identity wrap"><a href="../index.html">Sara Fernandez</a><span aria-hidden="true" class="identity-separator">■</span><span>Senior Data Engineer</span></div>
+<section class="hero wrap">
+<p class="eyebrow">DATA ENGINEERING / PIPELINE BENCHMARK</p>
+<h1 style="font-size: clamp(2.1rem, 5vw, 3.8rem); line-height: 1.12; max-width: 24ch">Databricks vs. Snowflake for a Billion Bitcoin Trades</h1>
+<p class="snapshot">Sara Fernandez · Senior Data Engineer · <time datetime="2026-12-23">Dec 23, 2026</time> · 4 min read</p>
+<div class="actions"><a class="button primary" href="https://github.com/saradfrz/bitcoin-pipeline-benchmark-databricks">Databricks on GitHub ↗</a><a class="button primary" href="https://github.com/saradfrz/bitcoin-pipeline-benchmark-snowflake">Snowflake on GitHub ↗</a></div></section>
+<div class="deck" role="region" aria-label="Presentation">
+<section class="slide cover" id="slide-1" data-title="Cover" data-alias="top" aria-label="Slide 1 of 11">
+<img src="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/nebulae-02.png" alt=""><p class="kicker">BTCUSDT  /  Pipeline benchmark</p><h2 class="subject">Databricks vs. Snowflake<br><em>for a Billion Bitcoin Trades</em></h2><p class="lead">Eight paired rebuilds, two AWS regions and one question. How much of the compute cost gap comes from regional pricing?</p><div class="byline"><b>Sara Fernandez</b><span>■</span>Senior Data Engineer<span>■</span>Dec 23, 2026</div>
+
+</section>
+<section class="slide" id="slide-2" data-title="Contents" data-alias="contents" aria-label="Slide 2 of 11">
+<p class="kicker">Contents</p><h2>Inside the <em>presentation</em></h2><div class="agenda"><div><h3>Design</h3><a href="#slide-3"><span>01</span>Benchmark design</a><a href="#slide-4"><span>02</span>Databricks architecture</a><a href="#slide-5"><span>03</span>Snowflake architecture</a></div><div><h3>Operations</h3><a href="#slide-6"><span>04</span>Quality checks</a><a href="#slide-7"><span>05</span>Backfills and retention</a></div><div><h3>Results</h3><a href="#slide-8"><span>06</span>Measured runtime</a><a href="#slide-9"><span>07</span>Compute cost</a><a href="#slide-10"><span>08</span>Validation and limits</a><a href="#slide-11"><span>09</span>Conclusions and code</a></div></div>
+</section>
+<section class="slide" id="slide-3" data-title="Benchmark design" data-alias="introduction experiment" aria-label="Slide 3 of 11">
+<p class="kicker">Methodology</p><h2>Eight pairs of <em>full rebuilds</em></h2><p class="lead">Both pipelines start with daily Parquet files of Binance BTCUSDT spot trades. Local file preparation and upload finish before timing begins.</p><div class="cols"><div><h3>One cutoff for both systems</h3><p>FULL processes history through two days before the run’s UTC date (D−2). DELTA loads yesterday (D−1) separately.</p></div><div><h3>Why eight out of ten?</h3><p>Ten pairs started 40 minutes apart. The last two began after midnight UTC, moving the cutoff forward. The first eight pairs shared one cutoff.</p></div></div><div class="source">All 16 selected runs succeeded. Timing covers the job or root task start through the final task. The exports do not establish file-by-file equivalence.</div>
+</section>
+<section class="slide" id="slide-4" data-title="Databricks architecture" data-alias="architecture" aria-label="Slide 4 of 11">
+<div class="split"><div><p class="kicker">Architecture  /  01</p><h2><em>Databricks</em></h2><p class="lead">Lakeflow Jobs coordinates PySpark notebooks on serverless compute in Oregon.</p>
+ <h3>Bronze</h3><p>Auto Loader reads Parquet from a Unity Catalog volume into Delta Lake. FULL resets checkpoints. DELTA checks filenames and uses a checkpoint per date.</p><h3>Silver</h3><p>PySpark converts fields from unseen files and merges daily summaries into Delta tables.</p>
+ <h3>Gold</h3><p>Four parallel tasks calculate 50-day and 200-day moving averages, cumulative volume delta and volume-weighted average price.</p></div>
+ <figure><a href="databricks-architecture.png"><img src="databricks-architecture.png" alt="Open the full-size Databricks pipeline diagram showing FULL and DELTA paths, quality checks, and retention"></a><figcaption>Open the diagram at full resolution</figcaption></figure></div>
+</section>
+<section class="slide" id="slide-5" data-title="Snowflake architecture" data-alias="snowflake" aria-label="Slide 5 of 11">
+<div class="split"><div><p class="kicker">Architecture  /  02</p><h2><em>Snowflake</em></h2><p class="lead">Snowflake Tasks run SQL and dbt on an Enterprise X-Small Gen 2 warehouse in São Paulo.</p>
+ <h3>Bronze</h3><p>The root task passes validated dates to COPY INTO. FULL forces a reload from the internal stage. DELTA respects COPY history.</p><h3>Silver</h3><p>Incremental dbt models skip filenames already in Silver and merge daily summaries by symbol and date.</p>
+ <h3>Gold</h3><p>Four parallel tasks calculate 50-day and 200-day moving averages, cumulative volume delta and volume-weighted average price.</p></div>
+ <figure><a href="snowflake-architecture.png"><img src="snowflake-architecture.png" alt="Open the full-size Snowflake pipeline diagram showing FULL and DELTA paths, quality checks, and retention"></a><figcaption>Open the diagram at full resolution</figcaption></figure></div>
+</section>
+<section class="slide" id="slide-6" data-title="Quality checks" data-alias="recovery" aria-label="Slide 6 of 11">
+<p class="kicker">Operations</p><h2>Two checks protect <em>daily coverage</em></h2><p class="lead">Both pipelines use the UTC trading day as the unit of validation. A failure stops downstream work at the affected step.</p><div class="cols"><div><h3>01   Before the reset</h3><p>Validate archive names, reject duplicate dates and gaps, and require the cutoff file. Databricks also checks for nonempty Parquet files with seven string columns.</p></div><div><h3>02   Before Gold</h3><p>Require exactly one BTCUSDT summary row per expected day. Silver can reconstruct missing summaries and recalculate days when trade counts change.</p></div></div><div class="source">A price correction that leaves the trade count unchanged can escape these checks.</div>
+</section>
+<section class="slide" id="slide-7" data-title="Backfills and retention" data-alias="retention" aria-label="Slide 7 of 11">
+<p class="kicker">Operations</p><h2>Recovering <em>a missed day</em></h2><p class="lead">Suppose Tuesday’s file was missed and today is Thursday. DELTA alone would load Wednesday and leave Tuesday unresolved.</p><div class="cols"><div><h3>01   Restore and replay</h3><p>Restore the missing Tuesday archive. After landing validation, FULL rebuilds history through Tuesday. DELTA then processes Wednesday.</p></div><div><h3>02   Prune after Gold</h3><p>DELTA waits for all four Gold tasks to succeed before pruning to 366 days. Databricks keeps source files. Snowflake also removes expired stage files.</p></div></div><div class="source">For a longer Snowflake backfill, restore older files from an external archive before running FULL.</div>
+</section>
+<section class="slide" id="slide-8" data-title="Measured runtime" data-alias="results" aria-label="Slide 8 of 11">
+<p class="kicker">Results  /  Elapsed time</p><h2><em>17m 39s</em> less per rebuild</h2><p class="lead">Databricks finished first in all eight pairs. Mean elapsed time was 53% shorter for this workload.</p><div class="metrics"><div><span class="tag">Databricks  ·  Oregon</span><b>15m 38s</b><p>Median of 15m 36s</p></div><div><span class="tag">Snowflake  ·  São Paulo</span><b>33m 17s</b><p>Median of 32m 17s</p></div></div><div class="source">The only incremental run reversed the order. Snowflake took 4m 19s and Databricks took 7m 48s. One observation cannot establish a pattern.</div>
+</section>
+<section class="slide" id="slide-9" data-title="Compute cost" data-alias="cost" aria-label="Slide 9 of 11">
+<p class="kicker">Results  /  Estimated USD</p><h2>Regional prices explain <em>42% of the gap</em></h2><p class="lead">Holding usage fixed and applying Northern Virginia rates reduced the estimated difference from $2.96 to $1.72 per rebuild.</p><table><thead><tr><th scope="col">Eight FULL runs</th><th scope="col">Databricks</th><th scope="col">Snowflake</th></tr></thead><tbody><tr><th scope="row">Compute used across eight runs</th><td>11.9575 DBUs</td><td>5.9878 credits</td></tr>
+<tr><th scope="row">Original regions per run</th><td>$0.52</td><td>$3.48</td></tr>
+<tr><th scope="row">Original regions total</th><td>$4.19</td><td>$27.84</td></tr>
+<tr><th scope="row">Northern Virginia per run</th><td>$0.52</td><td>$2.25</td></tr>
+<tr><th scope="row">Northern Virginia total</th><td>$4.19</td><td>$17.96</td></tr>
+</tbody></table><div class="source">Oregon and Northern Virginia both use <a href="https://www.databricks.com/product/pricing/lakeflow-jobs">$0.35 per DBU</a>. Snowflake credits cost $4.65 in São Paulo and <a href="https://www.snowflake.com/legal/creditconsumptiontable/">$3.00 in Northern Virginia</a>. Differences use unrounded values.</div>
+</section>
+<section class="slide" id="slide-10" data-title="Validation and limits" data-alias="limits" aria-label="Slide 10 of 11">
+<p class="kicker">Validation</p><h2><em>1,372,033,723 trades</em> over 366 days</h2><p class="lead">A separate check after the incremental load found the same retained trade count on both platforms.</p><div class="cols"><div><h3>Output agreement</h3><p>Daily counts, closing prices, volumes, moving averages and cumulative volume delta matched. The largest difference in volume-weighted average price was 0.00000050 USDT.</p></div><div><h3>Cost attribution</h3><p>Job IDs identify Databricks usage. Snowflake credits cover queries attributed to task graph runs. Estimates exclude warehouse idle time, storage and networking.</p></div></div><div class="source">Trial credits covered usage. The last three Snowflake runs could still receive billing adjustments at export.</div>
+</section>
+<section class="slide" id="slide-11" data-title="Conclusions and code" data-alias="code" aria-label="Slide 11 of 11">
+<p class="kicker">Takeaways</p><h2>The workload <em>changes the comparison</em></h2><p class="lead">Databricks had the shorter full rebuild and lower estimated compute cost in both price scenarios. The incremental result warrants a separate benchmark.</p><div class="cols"><div><h3>What remains uncertain</h3><p>The compute configurations differ. Neither pipeline ran in Northern Virginia. Repricing alone cannot predict runtime or consumption there.</p></div><div><h3>A follow-up experiment</h3><p>Run both pipelines in the same region against a verified file manifest. Repeat daily updates and measure warehouse idle time alongside query costs.</p></div></div><div class="source"><a href="https://github.com/saradfrz/bitcoin-pipeline-benchmark-databricks">Databricks repository ↗</a> <a href="https://github.com/saradfrz/bitcoin-pipeline-benchmark-snowflake">Snowflake repository ↗</a></div>
+</section>
+<div class="track"><div></div></div><div class="controls">
+<select aria-label="Choose a slide"></select>
+<button id="prev" aria-label="Previous slide">←</button>
+<output aria-live="polite"></output>
+<button id="next" aria-label="Next slide">→</button>
+</div></div></main>
+<script>(() => {
+  const slides = [...document.querySelectorAll('.slide')];
+  const select = document.querySelector('select');
+  const prev = document.querySelector('#prev'), next = document.querySelector('#next');
+  const label = document.querySelector('output');
+  const pageTitle = document.title;
+  const number = n => String(n).padStart(2,'0');
+  slides.forEach((slide,i) => select.add(new Option(number(i+1)+'   '+slide.dataset.title, i+1)));
+  let current;
+  function render(){
+    const hash = location.hash.slice(1);
+    const match = slides.find(s => s.id===hash || s.dataset.alias.split(' ').includes(hash));
+    current = match ? slides.indexOf(match)+1 : 1;
+    slides.forEach((s,i)=>s.hidden=i!==current-1);
+    select.value=current;
+    prev.disabled=current===1;
+    next.disabled=current===slides.length;
+    label.textContent=number(current)+' / '+number(slides.length);
+    document.querySelector('.track div').style.width=current/slides.length*100+'%';
+    document.title=slides[current-1].dataset.title+' · '+pageTitle;
+    if(hash && hash!=='top') document.querySelector('.deck').scrollIntoView({block:'start'});
+    else if(hash==='top') window.scrollTo(0,0);
+  }
+  function go(n){if(n>=1 && n<=slides.length) location.hash='slide-'+n}
+  select.onchange=()=>go(+select.value);
+  prev.onclick=()=>go(current-1);
+  next.onclick=()=>go(current+1);
+  window.addEventListener('hashchange',render);
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.target.closest('select,input,textarea'))return;
+    const n={ArrowLeft:current-1,ArrowRight:current+1,PageUp:current-1,PageDown:current+1,Home:1,End:slides.length}[e.key];
+    if(n!==undefined){e.preventDefault();go(n)}
+  });
+  const menu=document.querySelector('.chapter-nav');
+  document.addEventListener('click',e=>{
+    if(!menu.contains(e.target)||e.target.closest('a')) menu.open=false;
+    const link=e.target.closest('a[href^="#slide-"]');
+    if(link && link.hash===location.hash) render();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape') menu.open=false});
+  let openNotes=[];
+  window.addEventListener('beforeprint',()=>{openNotes=[...document.querySelectorAll('.deck details:not([open])')];openNotes.forEach(d=>d.open=true)});
+  window.addEventListener('afterprint',()=>openNotes.forEach(d=>d.open=false));
+  document.querySelector('.deck').classList.add('js');
+  render();
+})();
+</script></body></html>
