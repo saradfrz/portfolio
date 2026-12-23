@@ -258,6 +258,19 @@
 .about .post-card p { font-size: .9rem; color: var(--text-dim); margin: 0; }
 .post-cta { font-size: .85rem; font-weight: 600; color: var(--white); }
 .post-cta span { color: var(--magenta); margin-left: 5px; }
+.latest-posts.has-carousel { display: grid; grid-template-columns: 1fr auto; align-items: center; }
+.has-carousel .post-list { grid-column: 1 / -1; min-width: 0; touch-action: pan-y pinch-zoom; }
+.has-carousel .post-card { grid-area: 1 / 1; grid-template-rows: auto auto 1fr auto; min-width: 0; }
+.has-carousel .post-card[inert] { visibility: hidden; }
+.post-controls { display: flex; align-items: center; margin-bottom: 14px; }
+.post-controls button { display: grid; place-items: center; width: 34px; height: 34px;
+  padding: 0; border: 0; background: transparent; color: var(--text-dim); cursor: pointer; }
+.post-controls button:hover { color: var(--white); }
+.post-controls button:focus-visible { outline: 2px solid var(--magenta); border-radius: 6px; }
+.post-controls .post-dot { width: 24px; }
+.post-dot::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; opacity: .55; }
+.post-dot[aria-current]::before { background: var(--magenta); opacity: 1; width: 9px; height: 9px; }
+
 
 .project-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .project-card { min-width: 0; padding: 20px; border-radius: 16px; overflow: hidden; }

@@ -3,6 +3,13 @@
   "limit": 3,
   "items": [
     {
+      "title": "Databricks vs. Snowflake for a Billion Bitcoin Trades",
+      "date": "2026-12-23",
+      "summary": "A comparison of runtime and compute costs across eight paired rebuilds, using both original regional prices and Northern Virginia rates.",
+      "draft": false,
+      "url": "posts/bitcoin-pipeline-benchmark.html"
+    },
+    {
       "title": "Stock Market Streaming Pipeline",
       "date": "2026-12-07",
       "summary": "Kafka streams live or replayed trades on Azure Kubernetes Service. Spark calculates price, volume and VWAP in overlapping windows for a React dashboard.",
