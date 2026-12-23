@@ -787,7 +787,8 @@ dd {
   margin: 0 0 10px;
 }
 .medallion-slide h1 {
-  border-left: 6px solid var(--layer-accent);
+  color: #17191b;
+  border-left: 6px solid var(--magenta-deep);
   padding-left: 20px;
 }
 
@@ -1359,7 +1360,7 @@ main{padding:0}
 <section aria-label="Slide 6" class="slide medallion-slide layer-bronze" hidden="" id="slide-6" lang="pt-BR">
 <header class="layer-header">
 <div>
-<h1><span class="accent">Arquitetura Medallion:</span> Camada Bronze</h1>
+<h1>Arquitetura Medallion: <span class="accent">Camada Bronze</span></h1>
 <p class="layer-subtitle">Ingestão e persistência dos dados brutos</p>
 <p class="layer-description">
               Consome incrementalmente as mensagens do Apache Kafka e persiste
@@ -1421,7 +1422,7 @@ main{padding:0}
 <section aria-label="Slide 7" class="slide medallion-slide layer-silver" hidden="" id="slide-7" lang="pt-BR">
 <header class="layer-header">
 <div>
-<h1><span class="accent">Arquitetura Medallion: </span>Camada Silver</h1>
+<h1>Arquitetura Medallion: <span class="accent">Camada Silver</span></h1>
 <p class="layer-subtitle">Estruturação, validação e qualidade dos dados</p>
 <p class="layer-description">
               Transforma eventos brutos da Bronze em registros estruturados de
@@ -1501,7 +1502,7 @@ main{padding:0}
 <div class="source"><b>Referência</b> <code>silver/build.py</code></div>
 </div>
 </section>
-<section aria-label="Slide 8" class="slide medallion-slide layer-gold" hidden="" id="slide-8" lang="pt-BR"><header class="layer-header"><h1><span>Arquitetura Medallion: Camada Gold</span></h1><p><span>Agregação com estado em janelas temporais nativas do Spark Structured Streaming, executada em modo limitado com <code>availableNow=True</code>.</span></p></header><div class="medallion-content"><div class="layer-columns gold-columns"><section class="layer-panel"><h2><span>Fluxo de streaming</span></h2><div class="layer-flow"><span>Delta Silver</span><b aria-hidden="true">→</b><span>readStream</span><b aria-hidden="true">→</b><span>Watermark + janela + ativo</span><b aria-hidden="true">→</b><span>writeStream</span><b aria-hidden="true">→</b><span>Delta Gold</span></div><pre class="layer-code"><code>trades.withWatermark("event_time", "10 minutes")
+<section aria-label="Slide 8" class="slide medallion-slide layer-gold" hidden="" id="slide-8" lang="pt-BR"><header class="layer-header"><h1>Arquitetura Medallion: <span class="accent">Camada Gold</span></h1><p><span>Agregação com estado em janelas temporais nativas do Spark Structured Streaming, executada em modo limitado com <code>availableNow=True</code>.</span></p></header><div class="medallion-content"><div class="layer-columns gold-columns"><section class="layer-panel"><h2><span>Fluxo de streaming</span></h2><div class="layer-flow"><span>Delta Silver</span><b aria-hidden="true">→</b><span>readStream</span><b aria-hidden="true">→</b><span>Watermark + janela + ativo</span><b aria-hidden="true">→</b><span>writeStream</span><b aria-hidden="true">→</b><span>Delta Gold</span></div><pre class="layer-code"><code>trades.withWatermark("event_time", "10 minutes")
 .groupBy("symbol", F.window("event_time", "60 seconds", "15 seconds"))</code></pre><table class="layer-table"><tbody><tr><th><span>Duração</span></th><td><span>60 segundos</span></td></tr><tr><th><span>Deslocamento</span></th><td><span>15 segundos</span></td></tr><tr><th><span>Watermark</span></th><td><span>10 minutos</span></td></tr><tr><th><span>Modo</span></th><td><span>Complete + <code>availableNow=True</code></span></td></tr><tr><th><span>Checkpoint</span></th><td><span>gold_streaming</span></td></tr></tbody></table><p><span>Cada trade pode participar de até quatro janelas sobrepostas. Como o modo é <b>complete</b>, a consulta republica o estado agregado ao final de cada execução limitada.</span></p></section><section class="layer-panel"><h2><span>Indicadores financeiros</span></h2><table class="layer-table"><tbody><tr><th><span>trade_count</span></th><td><span>Quantidade de negociações</span></td></tr><tr><th><span>volume</span></th><td><span>Quantidade total de ações (Σ size)</span></td></tr><tr><th><span>mean_price</span></th><td><span>Média aritmética dos preços</span></td></tr><tr><th><span>vwap</span></th><td><span>Σ(price × size) / Σ size</span></td></tr><tr><th><span>OHLC</span></th><td><span>Primeiro, maior, menor e último preço por janela</span></td></tr></tbody></table><h2><span>Janelas sobrepostas</span></h2><div class="time-window-demo"><div id="timeWindowRows"></div><label><span>Início da janela (segundos)</span> <input id="frameEnd" max="45" min="0" step="15" type="range" value="15"/></label><div id="frameInfo"></div></div><p><span>As janelas são do tipo [início, fim). O gráfico ilustra a sobreposição temporal, não uma contagem fixa de trades.</span></p></section></div><div class="source"><b><span>Referência</span></b> <code>workloads/gold/build.py</code></div></div></section>
 <section aria-label="Slide 9" class="slide" hidden="" id="slide-9" lang="pt-BR">
 <header class="objective" lang="pt-BR">
