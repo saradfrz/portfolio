@@ -3,6 +3,13 @@
   "limit": 3,
   "items": [
     {
+      "title": "Stock Market Streaming Pipeline",
+      "date": "2026-12-07",
+      "summary": "Kafka streams live or replayed trades on Azure Kubernetes Service. Spark calculates price, volume and VWAP in overlapping windows for a React dashboard.",
+      "draft": false,
+      "url": "posts/stock-market-streaming.html"
+    },
+    {
       "title": "From Business Requirements to Production: Engineering a Data Pipeline",
       "date": "2026-11-15",
       "summary": "From business discovery and source modeling to incremental processing, deployment and production operations.",

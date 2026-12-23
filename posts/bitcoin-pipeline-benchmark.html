@@ -306,6 +306,24 @@ figure img{max-height:63svh}
   .deck .slide,.deck .slide[hidden]{display:block!important;min-height:0;page-break-after:always;width:100%}
   body,.deck{background:white!important}
 }
+
+.contributors{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;margin:18px 0 0;font:500 .96rem/1.5 var(--font-body)}
+.contributors .credit-label{font:600 .69rem/1.6 var(--font-display);text-transform:uppercase;letter-spacing:.1em;color:var(--grey-300)}
+.contributors ul{display:flex;flex-wrap:wrap;gap:4px 0;list-style:none;margin:0;padding:0}
+.contributors li{display:inline-flex;align-items:center;white-space:nowrap;margin:0;color:inherit}
+.contributors li:not(:last-child)::after{content:"";width:4px;height:4px;margin:0 12px;background:var(--magenta)}
+.deck .cover-credit{display:block;margin:22px 0 0;color:#303744;font:600 .89rem/1.5 "Segoe UI",Arial,sans-serif}
+.deck .cover-credit .credit-label{color:#586273;display:block;font-size:.66rem;margin-bottom:5px}
+.deck .cover-credit ul{margin:0;padding:0}
+.deck .cover-credit li{color:inherit;margin:0}
+.hero .snapshot{padding-top:6px}
+@media(max-width:530px){
+ .contributors ul{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:.86rem}
+ .contributors li:not(:last-child)::after{display:none}
+ .contributors{display:block}
+ .contributors .credit-label{display:block;margin-bottom:5px}
+}
+@media(max-width:360px){.contributors ul{grid-template-columns:1fr}}
 </style>
 </head>
 <body id="top">
@@ -313,11 +331,12 @@ figure img{max-height:63svh}
 <section class="hero wrap">
 <p class="eyebrow">DATA ENGINEERING / PIPELINE BENCHMARK</p>
 <h1 style="font-size: clamp(2.1rem, 5vw, 3.8rem); line-height: 1.12; max-width: 24ch">Databricks vs. Snowflake for a <span style="color: #807DDC">Billion Bitcoin Trades</span></h1>
-<p class="snapshot">Sara Fernandez · Senior Data Engineer · <time datetime="2026-12-23">Dec 23, 2026</time> · 4 min read</p>
+<div class="contributors"><span class="credit-label">Contributors</span><ul><li>Sara Fernandez</li><li>Flavio Bastos</li></ul></div>
+<p class="snapshot"><time datetime="2026-12-23">Dec 23, 2026</time> · 4 min read</p>
 <div class="actions"><a class="button primary" href="https://github.com/saradfrz/bitcoin-pipeline-benchmark-databricks">Databricks on GitHub ↗</a><a class="button primary" href="https://github.com/saradfrz/bitcoin-pipeline-benchmark-snowflake">Snowflake on GitHub ↗</a></div></section>
 <div class="deck" role="region" aria-label="Presentation">
 <section class="slide cover" id="slide-1" data-title="Cover" data-alias="top" aria-label="Slide 1 of 11">
-<img src="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/nebulae-02.png" alt=""><p class="kicker">BTCUSDT  /  Pipeline benchmark</p><h2 class="subject">Databricks vs. Snowflake<br><em>for a Billion Bitcoin Trades</em></h2><p class="lead">Eight paired rebuilds, two AWS regions and one question. How much of the compute cost gap comes from regional pricing?</p><div class="byline"><b>Sara Fernandez</b><span>■</span>Senior Data Engineer<span>■</span>Dec 23, 2026</div>
+<img src="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/nebulae-02.png" alt=""><p class="kicker">BTCUSDT  /  Pipeline benchmark</p><h2 class="subject">Databricks vs. Snowflake<br><em>for a Billion Bitcoin Trades</em></h2><p class="lead">Eight paired rebuilds, two AWS regions and one question. How much of the compute cost gap comes from regional pricing?</p><div class="contributors cover-credit"><span class="credit-label">Contributors</span><ul><li>Sara Fernandez</li><li>Flavio Bastos</li></ul></div><div class="byline"><time datetime="2026-12-23">Dec 23, 2026</time></div>
 
 </section>
 <section class="slide" id="slide-2" data-title="Contents" data-alias="contents" aria-label="Slide 2 of 11">

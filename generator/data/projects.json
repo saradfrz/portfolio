@@ -40,7 +40,7 @@
           "imageAlt": ""
         },
         {
-          "title": "Market Pulse | Stock Market Streaming",
+          "title": "Stock Market Streaming Pipeline",
           "badge": "",
           "summary": "Stream live trades or replay a saved market session through Kafka on Azure Kubernetes Service. Spark calculates price, volume, and VWAP in overlapping windows, and a React dashboard reads the results from Delta Lake.",
           "details": "",
@@ -54,7 +54,7 @@
           "linkText": "View Repository",
           "image": "https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/stock-market-streaming.png",
           "imageAlt": "",
-          "presentation": "presentations/stock-market-streaming.html",
+          "presentation": "posts/stock-market-streaming.html",
           "presentationLabel": "View presentation (EN/PT)"
         }
       ]

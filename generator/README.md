@@ -79,7 +79,7 @@ Old generated HTML files are not deleted when changing output_file.
 
 ## Publish
 
-Extract the update into your existing portfolio checkout. Keep the existing posts, mobile pages, and GitHub Pages workflow. The root `index.html` is ready to publish; the updated bilingual presentation is included at `presentations/stock-market-streaming.html`.
+Extract the update into your existing portfolio checkout. Keep the existing posts, mobile pages, and GitHub Pages workflow. The root `index.html` is ready to publish; the updated bilingual presentation is included at `posts/stock-market-streaming.html`.
 
 After source edits, run the setup and build commands above. The generator refreshes both the root homepage for Pages and the preview in `generator/output/`. Each uses links relative to its own location. Commit the updated generator sources, root homepage and presentation to the portfolio repository and push to its publishing branch.
 

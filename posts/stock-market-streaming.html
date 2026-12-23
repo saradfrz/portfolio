@@ -1,15 +1,18 @@
 <!DOCTYPE html>
-
-<html lang="pt-BR">
+<html lang="en">
 <head>
-<meta charset="utf-8"/>
-<meta content="width=device-width,initial-scale=1" name="viewport"/>
-<title>Market Pulse · Apresentação técnica</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stock Market Streaming Pipeline | Sara Fernandez</title>
+<meta name="description" content="Kafka streams live or replayed trades on Azure Kubernetes Service. Spark calculates price, volume and VWAP in overlapping windows for a React dashboard.">
+<link rel="icon" href="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/favicon.ico">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Sora:wght@500;600;700&display=swap" rel="stylesheet">
 <style>/* Slides and shared dialogs. */
 :root {
   --navy: #101922;
-  --canvas: #dce1e4;
-  --paper: #f6f3eb;
+  --canvas: #000;
+  --paper: #fff;
   --muted: #55616a;
   --berry: #a8093c;
   --sky: #22aae6;
@@ -54,7 +57,7 @@ summary:focus-visible {
   outline: 3px solid var(--sky);
   outline-offset: 2px;
 }
-nav {
+nav.deckbar {
   background: var(--navy);
   color: white;
   min-height: clamp(74px, 7vw, 126px);
@@ -83,18 +86,18 @@ nav {
 .brand strong {
   font-size: clamp(15px, 1.25vw, 23px);
 }
-nav button,
-nav select {
+nav.deckbar button,
+nav.deckbar select {
   background: #192630;
   color: #f1f5f7;
   border: 1px solid #45535f;
   padding: 8px 10px;
   border-radius: 7px;
 }
-nav button:hover:enabled {
+nav.deckbar button:hover:enabled {
   background: #334452;
 }
-nav select {
+nav.deckbar select {
   max-width: min(270px, 80vw);
 }
 #prev,
@@ -408,12 +411,12 @@ dd {
   .brand {
     flex-basis: 100%;
   }
-  nav {
+  nav.deckbar {
     gap: 6px;
     padding: 12px 5vw;
   }
-  nav button,
-  nav select {
+  nav.deckbar button,
+  nav.deckbar select {
     font-size: 13px;
   }
   #prev,
@@ -692,36 +695,6 @@ dd {
   --glyph: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNiIgaGVpZ2h0PSIxNiIgZmlsbD0iY3VycmVudENvbG9yIiBjbGFzcz0iYmkgYmktY2hldnJvbi1yaWdodCIgdmlld0JveD0iMCAwIDE2IDE2Ij4KICA8cGF0aCBmaWxsLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik00LjY0NiAxLjY0NmEuNS41IDAgMCAxIC43MDggMGw2IDZhLjUuNSAwIDAgMSAwIC43MDhsLTYgNmEuNS41IDAgMCAxLS43MDgtLjcwOEwxMC4yOTMgOCA0LjY0NiAyLjM1NGEuNS41IDAgMCAxIDAtLjcwOCIvPgo8L3N2Zz4=");
 }
 /* Viewport sizing and even margins. */
-@media screen {
-  main {
-    --slide-gutter: clamp(10px, 1.5vmin, 24px);
-    height: 100vh;
-    height: 100dvh;
-    display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
-    grid-template-columns: minmax(0, 1fr);
-    padding: 0;
-  }
-  #navigation {
-    grid-area: 1 / 1;
-    position: relative;
-    z-index: 3;
-  }
-  .slide {
-    grid-area: 2 / 1;
-    margin: var(--slide-gutter) auto 0;
-    width: min(
-      calc(100% - var(--slide-gutter) - var(--slide-gutter)),
-      var(--slide-max-width)
-    );
-    max-width: var(--slide-max-width);
-    min-width: 0;
-    min-height: 0;
-    align-self: stretch;
-    justify-self: center;
-    overflow: auto;
-  }
-}
 /* Let the cover footer use the remaining vertical space. */
 @media screen {
   #slide-1:not([hidden]) {
@@ -1089,12 +1062,242 @@ pre.layer-code {
 #frameInfo { font-size: 13px; margin: 5px 0 0; color: var(--muted); }
 </style>
 <link href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23101317'/%3E%3Cpath d='M8 14v12M24 4v16' fill='none' stroke='%2322aae6' stroke-width='2'/%3E%3Cpath d='M16 9v15' fill='none' stroke='%23ed90af' stroke-width='2'/%3E%3Cpath d='M5 18h6v6H5zM21 7h6v9h-6z' fill='%2322aae6'/%3E%3Crect x='13' y='12' width='6' height='8' rx='.5' fill='%23101317' stroke='%23ed90af' stroke-width='2'/%3E%3C/svg%3E" rel="icon" sizes="any" type="image/svg+xml"/>
-<style>.deckbar .languageToggle{width:auto;white-space:nowrap;padding:6px 10px;color:#fff;font-weight:600}</style></head>
-<body>
-<main>
+<style>.deckbar .languageToggle{width:auto;white-space:nowrap;padding:6px 10px;color:#fff;font-weight:600}</style>
+<style>
+
+  :root {
+    --black: #000000;
+    --white: #ffffff;
+    --magenta: #e81c5d;
+    --magenta-deep: #a8093c;
+    --haze: #6e4ba0;            /* muted violet, used only inside the nebula */
+    --grey-100: #ebe9ef;
+    --grey-300: #b0abba;
+    --grey-500: #77727f;
+    --grey-700: #2a2730;
+    --grey-900: #0d0c10;
+
+    --text: var(--grey-100);
+    --text-dim: var(--grey-300);
+    --line: rgba(255, 255, 255, .09);
+    --glass: rgba(255, 255, 255, .03);
+
+    --font-display: "Sora", "Helvetica Neue", Arial, sans-serif;
+    --font-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Consolas, monospace;
+
+    --content: 1080px;
+    --avatar: 156px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { scroll-behavior: auto; scroll-padding-top: 82px; color-scheme: dark; }
+  body {
+    position: relative; isolation: isolate; margin: 0; background: var(--black); color: var(--text);
+    font-family: var(--font-body); font-size: 16.5px; line-height: 1.65;
+    -webkit-font-smoothing: antialiased;
+  }
+  .site-header a,.hero a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--magenta); outline-offset: 3px; border-radius: 6px; }
+
+  /* ---------- Nebula: dark, mostly black, with a faint haze ---------- */
+  .nebula { position: fixed; inset: 0; z-index: -1; overflow: hidden; background: var(--black); pointer-events: none; }
+  .nebula::before {
+    content: ""; position: absolute; inset: -20%;
+    background:
+      radial-gradient(40% 34% at 12% 10%, rgba(255, 43, 214, .10), transparent 70%),
+      radial-gradient(38% 34% at 90% 16%, rgba(110, 75, 160, 0.2), transparent 70%),
+      radial-gradient(44% 38% at 74% 84%, rgba(160, 60, 140, .08), transparent 70%),
+      radial-gradient(36% 34% at 16% 80%, rgba(120, 120, 140, .11), transparent 70%),
+      radial-gradient(30% 26% at 50% 46%, rgba(50, 30, 70, .28), transparent 72%);
+    filter: blur(30px);
+    animation: drift 70s ease-in-out infinite alternate;
+  }
+  .nebula::after {
+    content: ""; position: absolute; inset: 0;
+    background-image:
+      radial-gradient(1px 1px at 12% 22%, #fff, transparent 60%),
+      radial-gradient(1px 1px at 78% 12%, #fff, transparent 60%),
+      radial-gradient(1.5px 1.5px at 44% 64%, #fff, transparent 60%),
+      radial-gradient(1px 1px at 90% 70%, #fff, transparent 60%),
+      radial-gradient(1px 1px at 28% 90%, #fff, transparent 60%),
+      radial-gradient(1.5px 1.5px at 62% 34%, var(--magenta), transparent 60%),
+      radial-gradient(1px 1px at 6% 56%, #fff, transparent 60%);
+    background-size: 520px 520px;
+    animation: twinkle 7s ease-in-out infinite alternate;
+  }
+  @keyframes drift { from { transform: translate3d(-2%, -1%, 0) scale(1); } to { transform: translate3d(3%, 2%, 0) scale(1.07); } }
+  @keyframes twinkle { from { opacity: .35; } to { opacity: .85; } }
+
+  /* ---------- Hero ---------- */
+  .portfolio-cover {
+    position: relative; height: clamp(120px, 12vw, 184px); overflow: hidden;
+    background:
+      radial-gradient(45% 80% at 18% 20%, rgba(255, 43, 214, .22), transparent 70%),
+      radial-gradient(55% 90% at 82% 15%, rgba(110, 75, 160, .35), transparent 70%),
+      radial-gradient(60% 70% at 55% 105%, rgba(120, 120, 140, .22), transparent 70%),
+      #050407;
+  }
+  .portfolio-cover img { width: 100%; height: 100%; object-fit: cover; }
+  .portfolio-cover::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(0,0,0,0) 30%, rgba(0,0,0,.95) 100%); }
+
+  .wrap { width: min(var(--content), 100% - 40px); margin-inline: auto; }
+
+  .hero h1 {
+    font-family: var(--font-display); font-weight: 700; font-size: clamp(2.5rem, 7vw, 4.6rem);
+    line-height: 1.02; letter-spacing: -.03em; margin: 0 0 12px; color: var(--white);
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 22px; }
+  .button {
+    display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 999px;
+    text-decoration: none; font-weight: 600; font-size: .94rem; border: 1px solid var(--line);
+    background: var(--glass); color: var(--white); transition: border-color .2s, background .2s;
+  }
+  .button:hover { border-color: var(--magenta); background: rgba(255, 43, 214, .08); }
+  .button.primary { background: var(--magenta-deep); border-color: var(--magenta-deep); }
+  .button.primary:hover { background: var( --grey-900); color: var(--magenta); border-color: var(--magenta); }
+a { text-underline-offset: 4px; }
+a:hover { color: var(--magenta); }
+.skip { position: absolute; left: 16px; top: -100px; }
+.skip:focus { top: 12px; z-index: 40; background: var(--black); padding: 12px; }
+.site-header { position: sticky; top: 0; z-index: 20; background: rgba(0,0,0,.94); border-bottom: 1px solid var(--line); backdrop-filter: blur(12px); }
+.nav-wrap { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 70px; }
+.site-header .brand { font: 600 13px var(--font-display); letter-spacing: .08em; text-decoration: none; white-space: nowrap; }
+.site-header .brand b { color: var(--magenta); }
+.site-header nav { display: flex; align-items: center; gap: 20px; font-size: .9rem; color: var(--grey-300); }
+.site-header nav a { text-decoration: none; } .site-header nav summary { cursor: pointer; }
+.chapter-nav { position: relative; }
+.chapter-nav summary::marker { color: var(--magenta); }
+.chapter-menu { position: absolute; right: 0; top: calc(100% + 18px); width: min(350px, calc(100vw - 28px)); max-height: 70vh; overflow: auto; background: var(--grey-900); border: 1px solid var(--line); border-radius: 16px; padding: 8px; box-shadow: 0 12px 40px #0009; }
+.chapter-menu a { display: block; padding: 10px 12px; border-bottom: 1px solid var(--line); line-height: 1.4; }
+.chapter-menu a:last-child { border: 0; }
+.chapter-menu a:hover { background: var(--glass); color: var(--magenta); }
+.portfolio-cover::after { pointer-events: none; }
+.portfolio-identity { position: relative; display: flex; justify-content: flex-end; align-items: baseline; gap: 10px; flex-wrap: wrap; text-align: right; color: var(--grey-300); font-size: .9rem; margin-top: 8px; }
+.portfolio-identity a { font: 600 .9rem var(--font-display); color: var(--white); text-decoration: none; }
+.portfolio-identity a:hover { color: var(--magenta); }
+.identity-separator { font-size: 8px; color: var(--magenta); }
+.hero { padding: 42px 0 0; }
+.hero h1 { max-width: 980px; overflow-wrap: anywhere; }
+.hero .lead { font-size: 1.05rem; }
+.hero .eyebrow, .num { font: 500 .8rem/1.5 var(--font-mono); color: var(--magenta); margin: 0 0 14px; letter-spacing: .04em; }
+.hero .eyebrow::before { content: "> "; color: var(--magenta); }
+.snapshot { font: 500 .75rem/1.5 var(--font-mono); color: var(--grey-300); padding: 14px 0; }
+@media (max-width: 860px) {
+  .nav-wrap { gap: 10px; min-height: 64px; } .site-header .brand { font-size: 11px; }
+  .site-header nav { gap: 12px; font-size: 12px; } .site-header nav > a:first-child { display: none; }
+  .chapter-menu { right: 0; } .portfolio-identity { font-size: 12px; gap: 8px; }
+  .portfolio-identity a { font-size: 13px; } .hero { padding-top: 30px; }
+}
+@media (prefers-reduced-motion: reduce) { .nebula::before, .nebula::after { animation: none; } .nebula::after { opacity: .6; } html { scroll-behavior: auto; } }
+
+.portfolio-cover{mask-image:linear-gradient(#000 26%,rgba(0,0,0,.82) 48%,transparent 100%)}
+.portfolio-cover::after{content:none}
+.hero .snapshot{margin:0}
+.hero .actions{margin-top:13px}
+.hero .button{font-size:.9rem;text-decoration:none}
+.hero .button.primary{color:white}
+@media(max-width:530px){.wrap{width:calc(100% - 32px)}.hero .button{padding:9px 14px;font-size:.8rem}.hero .actions{gap:8px}.hero h1{font-size:1.92rem!important}}
+
+.site-header nav{min-height:0;padding:0;background:none}
+.hero .eyebrow{padding:0;border:0}
+.site-header details{border:0;padding:0}
+.site-header summary{color:inherit;font-weight:400;white-space:nowrap}
+.hero h1 span{display:block}
+.deck .navleft [hidden]{display:none!important}
+.deck .cover-foot p{max-width:60ch}
+@media(max-width:600px){
+.deck .layer-flow{flex-direction:column}
+.deck .layer-flow span{flex:auto}
+.deck .layer-flow b{transform:rotate(90deg)}
+}
+
+.hero .button{color:white}
+main{padding:0}
+.deck{color-scheme:light;color:#17191b;font:17px/1.5 "Segoe UI",Arial,sans-serif;width:min(1170px,calc(100% - 40px));margin:32px auto 0;padding-bottom:48px}
+.deck .slide{width:100%;margin:0;min-height:clamp(540px,calc(100svh - 168px),900px);padding:clamp(24px,3.4vw,60px);box-shadow:none;overflow-wrap:anywhere;overflow-x:auto}
+.deck .slide[hidden]{display:none}
+.deck .slide .accent{color:#a8093c}
+.deck .slide .layer-panel{background:white}
+.deck #slide-1{padding:0;position:relative;isolation:isolate}
+#slide-1 .image-crop{position:absolute;inset:0 0 0 auto;width:47%;height:100%;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 85%),linear-gradient(#000 35%,transparent 100%);mask-composite:intersect}
+#slide-1 .cover-body{justify-content:center;padding:clamp(24px,3.4vw,60px)}
+#slide-1 .eyebrow{margin:0 0 18px;font-size:13px;border-color:#a8093c;letter-spacing:.14em;text-transform:uppercase;font-weight:650}
+#slide-1 h1{font-size:clamp(2rem,5.3cqi,4.65rem);line-height:1.08;letter-spacing:-.04em;font-weight:700;margin-bottom:24px}
+#slide-1 .subject,#slide-1 em{font:inherit;letter-spacing:inherit;color:inherit;white-space:normal}
+#slide-1 .subject{color:#161c26}
+#slide-1 h1,#slide-1 .cover-body em{color:#a8093c}
+#slide-1 .cover-foot{margin:0;max-width:63%;display:block;padding:0;border:none;color:#465260}
+#slide-1 .cover-foot p{font-size:clamp(17px,1.7cqi,21px);margin-bottom:26px}
+#slide-1 .cover-foot div{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+#slide-1 .cover-foot strong{font-size:15px}
+#navigation{color-scheme:dark;position:relative;z-index:4}
+.deck .deckbar{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap;color:#f5f3f6;background:transparent;border:none;padding:15px 0}
+.deck .deckbar select{color:#f5f3f6;background-color:#1b1b24;height:41px;border:1px solid #474754;max-width:300px}
+.deck .pager{border:none;padding:0}
+.deck .pager button{width:41px;height:41px;padding:0;border-radius:50%;background:#1b1b24;border:1px solid #474754}
+.deck .pager button:last-child{background:#f5f3f6;color:#0a0a12}
+.deck .pager button:enabled:hover{border-color:#ff658f}
+.deck .palette{top:auto;bottom:calc(100% + 9px)}
+.track{height:2px;background:#24242d}.track div{height:100%;background:#ff658f}
+@media(max-width:850px){
+.deck{width:calc(100% - 24px);margin-top:24px}
+.deck .slide{padding:24px 18px;min-height:0}
+.deck #slide-1{min-height:clamp(440px,68svh,700px)}
+#slide-1 .image-crop{width:100%;height:35%;opacity:.35;mask-image:linear-gradient(#000,transparent)}
+#slide-1 .cover-foot{max-width:100%}
+.deck .deckbar{gap:8px}
+.navleft,.navright{justify-content:center;flex-wrap:wrap;gap:5px}
+.deck .deckbar select{width:min(260px,80vw)}
+}
+@media print{.hero,.portfolio-cover,.site-header,.portfolio-identity,.nebula,#navigation,.track{display:none!important}.deck .slide[hidden]{display:block}body{background:white}}
+.deckbar select{
+  appearance:none;
+  border-radius:6px;
+  padding:0 40px 0 14px;
+  font-size:.88rem;
+  width:clamp(190px,23vw,300px);
+  text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6' fill='none' stroke='%23d5d5e0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:16px 16px;
+  background-repeat:no-repeat;
+  background-position:right 11px center;
+}
+@media(forced-colors:active){.deckbar select{appearance:auto;background-image:none;padding-right:12px}}
+
+.contributors{display:flex;align-items:baseline;flex-wrap:wrap;gap:5px 12px;margin:18px 0 0;font:500 .96rem/1.5 var(--font-body)}
+.contributors .credit-label{font:600 .69rem/1.6 var(--font-display);text-transform:uppercase;letter-spacing:.1em;color:var(--grey-300)}
+.contributors ul{display:flex;flex-wrap:wrap;gap:4px 0;list-style:none;margin:0;padding:0}
+.contributors li{display:inline-flex;align-items:center;white-space:nowrap;margin:0;color:inherit}
+.contributors li:not(:last-child)::after{content:"";width:4px;height:4px;margin:0 12px;background:var(--magenta)}
+.deck .cover-credit{display:block;max-width:65%;margin:22px 0 0;color:#303744;font:600 .89rem/1.5 "Segoe UI",Arial,sans-serif}
+.deck .cover-credit .credit-label{color:#586273;display:block;font-size:.66rem;margin-bottom:5px}
+.deck .cover-credit ul{margin:0;padding:0}
+.deck .cover-credit li{color:inherit;margin:0}
+.hero .snapshot{padding-top:6px}
+@media(max-width:850px){.deck .cover-credit{max-width:100%}}
+@media(max-width:530px){
+ .contributors ul{display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:.86rem}
+ .contributors li:not(:last-child)::after{display:none}
+ .contributors{display:block}
+ .contributors .credit-label{display:block;margin-bottom:5px}
+}
+@media(max-width:360px){.contributors ul{grid-template-columns:1fr}}
+</style>
+</head>
+<body id="top">
+<div class="nebula" aria-hidden="true"></div><a class="skip" href="#main">Skip to article</a><header class="site-header"><div class="wrap nav-wrap"><a class="brand" href="#top">SF / DATA ENGINEERING</a><nav aria-label="Main navigation"><a href="../index.html">Portfolio</a><details class="chapter-nav"><summary>Contents</summary><div class="chapter-menu"></div></details></nav></div></header><main id="main"><div class="portfolio-cover" aria-hidden="true"><img src="https://lmwxqzustlrpfmbhvjbx.supabase.co/storage/v1/object/public/portfolio/img/nebulae-02.png" alt="" fetchpriority="high"></div><div class="portfolio-identity wrap"><a href="../index.html">Sara Fernandez</a><span aria-hidden="true" class="identity-separator">■</span><span>Senior Data Engineer</span></div>
+<section class="hero wrap">
+
+<p class="eyebrow">DATA ENGINEERING / REAL-TIME STREAMING</p>
+<h1 style="font-size:clamp(2.1rem,5vw,3.8rem);line-height:1.12;max-width:24ch">Stock Market <span style="color:#807DDC">Streaming Pipeline</span></h1>
+<div class="contributors"><span class="credit-label">Contributors</span><ul><li>Sara Fernandez</li><li>Jaqueline Silva</li><li>Guilherme Rodrigues</li><li>Flavio Bastos</li></ul></div>
+<p class="snapshot"><time datetime="2026-12-07">Dec 7, 2026</time> · 57 slides · EN / PT</p>
+<div class="actions"><a class="button primary" href="https://github.com/saradfrz/stock-market-streaming-pipeline">View on GitHub ↗</a></div>
+</section>
+<div class="deck" role="region" aria-label="Stock Market Streaming Pipeline presentation">
 <div hidden="" id="loadError" role="alert"></div>
-<!-- React mounts the navigation above the active slide. -->
-<div id="navigation"></div>
+
 <!-- Slides -->
 <section aria-label="Slide 1" class="slide" id="slide-1">
 <div class="image-crop"><img alt="" data-expand="false" data-image="cover" data-original-src="img/cover.jpg"/></div>
@@ -1114,6 +1317,7 @@ pre.layer-code {
 <small>Preparado para</small><strong>Startup ONE Team</strong>
 </div>
 </footer>
+<div class="contributors cover-credit"><span class="credit-label">Contributors</span><ul><li>Sara Fernandez</li><li>Jaqueline Silva</li><li>Guilherme Rodrigues</li><li>Flavio Bastos</li></ul></div>
 </div>
 </section>
 <section aria-label="Slide 2" class="slide" hidden="" id="slide-2">
@@ -2656,13 +2860,16 @@ npm.cmd start</code></pre><p><span>Abra http://127.0.0.1:4173. Node.js 22.12+; i
 <div style="position:absolute;inset:0;z-index:-2;"><img alt="" data-expand="false" data-image="cover" data-original-src="img/cover.jpg" style="display:block;width:100%;height:100%;object-fit:cover;object-position:center;"/></div>
 <div aria-hidden="true" style="position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(16,19,23,.9),rgba(16,19,23,.28));"></div>
 <div style="position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;padding:8%;color:#fff;">
-<p class="eyebrow" style="color:#d4e7ed;letter-spacing:.15em;">MARKET PULSE · STARTUP ONE TEAM</p>
+<p class="eyebrow" style="color:#d4e7ed;letter-spacing:.15em;">STARTUP ONE TEAM</p>
 <blockquote style="max-width:78%;margin:1.5rem 0;color:#fff;font-size:clamp(1.5rem,3vw,3.3rem);font-weight:600;line-height:1.24;">“O valor dos dados não está apenas em capturá-los, mas em transformá-los em informação que pode ser compreendida e utilizada.”</blockquote>
 <h1 style="color:#fff;font-size:clamp(2rem,5vw,5rem);margin:1rem 0 0;">Obrigado.</h1>
 </div>
 </section>
 <!-- End of Slides -->
 <!-- Reference indexes and the image viewer are shared by every slide. -->
+<div class="track"><div></div></div>
+<div id="navigation"></div>
+</div>
 <dialog id="refDialog">
 <div class="dh">
 <h2 id="refTitle"></h2>
@@ -36803,7 +37010,7 @@ document.querySelectorAll(".slide,dialog").forEach((slide) => {
     {
       acceptNode(node) {
         if (!node.nodeValue.trim()) return NodeFilter.FILTER_REJECT;
-        if (node.parentElement.closest("pre, code, script, style"))
+        if (node.parentElement.closest("pre, code, script, style, .cover-credit"))
           return NodeFilter.FILTER_REJECT;
         return NodeFilter.FILTER_ACCEPT;
       },
@@ -36821,6 +37028,7 @@ document.querySelectorAll(".slide,dialog").forEach((slide) => {
 
 function setLanguage(language) {
   const selected = language === "pt" ? "pt" : "en";
+  document.querySelector(".cover-credit .credit-label").textContent = selected === "pt" ? "Colaboradores" : "Contributors";
   const langAttribute = selected === "pt" ? "pt-BR" : "en";
   document.documentElement.lang = langAttribute;
   document.querySelectorAll(".slide").forEach((slide) => {
@@ -36841,7 +37049,7 @@ function setLanguage(language) {
 }
 
 window.setLanguage = setLanguage;
-setLanguage("pt");
+setLanguage("en");
 
     
 const $ = (s) => document.querySelector(s),
@@ -36849,27 +37057,46 @@ const $ = (s) => document.querySelector(s),
 let current = 1;
 function updateTitle() {
   document.title =
-    current +
+    "Stock Market Streaming Pipeline · " + current +
     " / " +
     slides.length +
     " · " +
     slides[current - 1].querySelector("h1").textContent;
 }
 // Display the selected slide and synchronize the toolbar and URL.
-function go(n) {
+function go(n, scroll = true) {
   n = Math.min(slides.length, Math.max(1, Number(n) || 1));
   slides.forEach((s, i) => (s.hidden = i !== n - 1));
   current = n;
   document.dispatchEvent(new Event("slide-change"));
-  history.replaceState(null, "", "#slide-" + n);
+  document.querySelector(".track div").style.width = (n / slides.length * 100) + "%";
+  if (scroll && location.hash !== "#slide-" + n) history.replaceState(null, "", "#slide-" + n);
   updateTitle();
-  window.scrollTo(0, 0);
+  if (scroll) document.querySelector(".deck").scrollIntoView();
 }
 document.addEventListener("language-change",updateTitle);
 const initial = () =>
-  go(Number(location.hash.match(/^#slide-(\d+)$/)?.[1]) || 1);
+  go(Number(location.hash.match(/^#slide-(\d+)$/)?.[1]) || 1, location.hash.startsWith("#slide-"));
 initial();
 window.addEventListener("hashchange", initial);
+const chapterNav = document.querySelector(".chapter-nav");
+function buildContents() {
+  const menu = chapterNav.querySelector(".chapter-menu");
+  menu.replaceChildren(...slides.map((slide,i)=>{
+    const link = document.createElement("a");
+    link.href = "#slide-" + (i+1);
+    link.textContent = String(i+1).padStart(2,"0") + ". " + slide.querySelector("h1").textContent.trim().replace(/\s+/g," ");
+    return link;
+  }));
+}
+buildContents();
+document.addEventListener("language-change", buildContents);
+document.addEventListener("click", e=>{
+  if(!chapterNav.contains(e.target)||e.target.closest("a")) chapterNav.open=false;
+  const link=e.target.closest('.chapter-menu a');
+  if(link && link.hash===location.hash) document.querySelector('.deck').scrollIntoView();
+});
+document.addEventListener("keydown", e=>{if(e.key==="Escape")chapterNav.open=false;});
 document.addEventListener("keydown", (e) => {
   if (
     document.querySelector("dialog[open]") ||
@@ -37178,7 +37405,7 @@ function Header() {
     go(n);
     setPanel("");
     setQuery("");
-    toggle.current.focus();
+    nav.current.querySelector("select").focus();
   }
   useEffect(() => {
     const changed = () => setActive(current);
@@ -37196,7 +37423,7 @@ function Header() {
       }
       if (e.key === "Escape" && nav.current.contains(document.activeElement)) {
         setPanel("");
-        toggle.current.focus();
+        nav.current.querySelector("select").focus();
       }
     };
     const changedLanguage = (e) => setLanguageState(e.detail.language);
@@ -37261,9 +37488,14 @@ function Header() {
     /* @__PURE__ */ React.createElement(
       "div",
       { className: "navleft" },
+      React.createElement("select", {
+        "aria-label": language==="en" ? "Choose a slide" : "Escolha um slide",
+        value: active,
+        onChange: e=>go(Number(e.target.value))
+      }, pages.map(p=>React.createElement("option",{key:p.n,value:p.n},String(p.n).padStart(2,"0")+"   "+p.title))),
       /* @__PURE__ */ React.createElement(
         "div",
-        { className: "menuAnchor" },
+        { className: "menuAnchor", hidden: true },
         /* @__PURE__ */ React.createElement(
           "button",
           {
