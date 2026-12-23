@@ -164,7 +164,19 @@ button,select{font:inherit;cursor:pointer;color:inherit}
 .controls{display:none;gap:10px}
 &.js .controls{display:flex}
 select,button{background:#1b1b24;border:1px solid #474754;height:41px}
-select{border-radius:6px;padding:0 9px;font-size:.88rem;width:clamp(190px,23vw,300px)}
+select{
+  appearance:none;
+  border-radius:6px;
+  padding:0 40px 0 14px;
+  font-size:.88rem;
+  width:clamp(190px,23vw,300px);
+  text-overflow:ellipsis;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 6 8 10.5 12.5 6' fill='none' stroke='%23d5d5e0' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-size:16px 16px;
+  background-repeat:no-repeat;
+  background-position:right 11px center;
+}
+@media(forced-colors:active){select{appearance:auto;background-image:none;padding-right:12px}}
 button{width:41px;border-radius:50%;padding:0;font-size:1.25rem;line-height:1}
 #next{background:var(--ink);color:#0a0a12}
 button:hover:enabled{border-color:var(--pink);box-shadow:0 0 0 2px var(--pink)}
